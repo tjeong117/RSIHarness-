@@ -1,0 +1,18 @@
+fields:
+  basic_info:
+    - name: subject
+      description: Research subject and scope.
+    - name: conclusion
+      description: Main finding and implications for the Goaly assignment.
+  technical_features:
+    - name: verified_mechanisms
+      description: Documented capabilities, implementation boundaries, and relevant source paths.
+    - name: project_design
+      description: How the subject maps to Qwen execution, GLM review and code editing, versioned memory, and independent verification.
+    - name: integration_tradeoffs
+      description: Setup costs, constraints, and which responsibilities must be implemented by the project.
+    - name: verification_needed
+      description: Open questions with a concrete check or acceptance test for each, and clear separation of source-derived and live-tested evidence.
+    - name: sources
+      description: List of relevant primary source objects with title, URL, and the claim each supports. Prefer official docs and pinned code links.
+uncertain: []

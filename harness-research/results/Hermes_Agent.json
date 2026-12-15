@@ -1,0 +1,80 @@
+{
+  "subject": "Nous Research Hermes Agent, inspected through current official documentation and the public main-branch implementation. This report concerns memory, on-demand skills, and automatic post-turn review used as architectural references for Goaly's Qwen executor and GLM improver.",
+  "conclusion": "Borrow Hermes's boundary between task execution, a bounded background review, and learning artifacts that future sessions load. The closest precedent is auxiliary.background_review, which can route to a different provider and model and use a compact conversation digest. The Goaly version should move the trigger to a completed benchmark verifier result and move artifact activation to a candidate-validation boundary. A successful write is an experiment proposal. Measured paired validation results determine whether it becomes the next active Qwen snapshot.",
+  "verified_mechanisms": [
+    "Hermes's turn finalizer saves the trajectory and persists the conversation. It can invoke a background memory and skill review after delivering a completed, uninterrupted response when the configured memory or skill interval is due. The review receives a cloned snapshot. It is an auxiliary fork in the host process with a narrower tool allowlist. This is different from the user-invoked /review command for reviewing a diff or other work. The relevant paths are agent/turn_finalizer.py, run_agent.py, and agent/background_review.py.",
+    "auxiliary.background_review defaults to the main model with a full replay so it can reuse the main prompt's cached prefix. A concrete different provider and model use a digest containing recent turns and an abbreviated older history. The route can use separate reasoning settings when it is actually routed, while same-model review keeps the main reasoning settings. Hermes can fall back to the main model when a configured auxiliary route fails. Review input budget applies across the fork's tool iterations, with separate token and invocation accounting under task=background_review.",
+    "MEMORY.md and USER.md contain bounded entries injected as a frozen system-prompt block at session start. A direct memory write updates disk and the tool's reported live state, and later sessions read the update. The memory tool exposes operations to add, patch, replace, and remove entries, with size and targeted-match checks. This pattern separates a durable file from the bytes actually visible to the active prompt. See tools/memory_tool.py and the memory docs.",
+    "Skill metadata is discoverable separately from the body of a SKILL.md. The agent can load the body when the skill is relevant and create or modify skills via skill_manage. A skill can carry an ordered procedure and focused supporting files. The background reviewer normally has memory, skill and read-only file tools, with configured named additions only if they were already available to its parent. General executable-tool creation and automatic benchmark promotion are independent project responsibilities.",
+    "The historical evidence store is separate from memory injection. Hermes persists conversation messages in SQLite and exposes full-text discovery and session scrolling through session_search. The proposed experiment can retain raw Qwen traces by task and snapshot ID with deterministic fetch, bounded windows, and optional text lookup. This affords the same kind of recall without placing historical trajectories in Qwen's prompt.",
+    "Hermes has optional write-approval queues for tool-mediated memory and skill changes. Staged memory edits pin the target entry and reject approval if that target no longer matches. The direct-write default and human approval path both differ from our proposed automatic promotion on measured benchmark results. Skill support files and memory files can therefore inform the design independently of Hermes's approval UI or default promotion policy."
+  ],
+  "project_design": {
+    "execution_and_review": "Run each Qwen attempt from the incumbent snapshot and grade its output with the existing verifier. Persist task ID, snapshot ID, output, trace, verdict, tool errors, wall time, and usage. Invoke GLM on a bounded packet containing the verdict, relevant trace excerpt, and candidate state. Let it request more by run ID. On transient infrastructure failures the review can record a diagnostic rather than propose a solution rule.",
+    "draft_authoring": "Use typed tool calls for reading evidence, updating a draft memory entry with a scope and evidence IDs, creating or patching a skill, and applying an exact patch to candidate tool code, config or prompts. Give Qwen a short approved memory file and on-demand skills. Keep benchmark artifacts and task-specific evidence in the ledger. Make a task review capable of doing nothing when no reusable lesson emerges. Serialize candidate writes or require an expected revision for each targeted update.",
+    "activation_and_promotion": "Qwen keeps one immutable snapshot throughout a build-up batch. Give late-arriving GLM edits a clear batch cutoff and await outstanding reviews before sealing the candidate. Verify candidate structure and smoke-test changed tools. Run incumbent and candidate on the same validation tasks with matched execution budgets, then record wins, losses, score, resource cost, candidate ID, and the decision. Advance the incumbent only on the predefined rule. The frozen final snapshot needs only the Qwen execution path.",
+    "cadence_experiment": "For batch-only review and per-task review, use the same task records, initial snapshot, review budget, release boundaries, verifier, and promotion policy. The per-task arm sees each task as it completes and can update its draft between reviews. The batch arm sees the same retained records at batch end. Use a fixed budget and measure reviewer input tokens, review wall time, and resulting Qwen accuracy and usage. Applying patches mid-batch would introduce a new treatment."
+  },
+  "integration_tradeoffs": [
+    "Use Hermes as the design reference for post-run learning, deterministic artifact operations, and immutable prompt snapshots. Keep the evaluation loop as project code so that task splits, incumbent selection, and the replayable experiment ledger remain explicit.",
+    "The Hermes queue can be best-effort, coalesce work, and drop pending reviews on process exit. The Goaly project should persist reviewed task IDs and candidate revisions so that resume does not silently skip or duplicate updates.",
+    "Treat stronger GLM routing as a recorded requirement for this experiment. Fail a review transparently if the configured model route is unavailable. An automatic fallback to the Qwen executor would confound the measured treatment.",
+    "Keep the live prompt compact with a small, content-budgeted memory file and skill descriptors. Include every review-induced API call in the development budget. Log actual provider usage where available and mark missing usage explicitly. Exact cost must use the agreed Goaly pricing.",
+    "Keep validator and evaluation records outside the editable candidate surface. An implementation can start with files and indexed records, and add full-text search only if direct run lookup is insufficient."
+  ],
+  "verification_needed": [
+    "[uncertain] Goaly compatibility has not been live-tested. Exercise both fixed model IDs with one successful function call and result round trip each. Confirm actual model identity after routing, usage accounting, finish behavior, and representation of reasoning fields as available.",
+    "[uncertain] Candidate lifecycle and verifier handoff have not been executed. Run two build-up attempts against the same snapshot while GLM writes an identifiable draft, assert both attempts have the same snapshot hash, then run paired validation and verify only the candidate invocation loads the edit.",
+    "[uncertain] Review cost and its effect on promotion cannot be predicted from Hermes documentation. Add trial and phase usage meters and compare the two cadence conditions under a matched ceiling."
+  ],
+  "sources": [
+    {
+      "title": "Hermes persistent memory and background review",
+      "url": "https://hermesagent.com/docs/user-guide/features/memory",
+      "claim": "Bounded memory, frozen session prompt snapshots, optional memory-write staging, historical recall, auxiliary-model routing, digest behavior, and review budget accounting."
+    },
+    {
+      "title": "Hermes skills system",
+      "url": "https://hermesagent.com/docs/user-guide/features/skills",
+      "claim": "On-demand SKILL.md bodies, agent-managed skill operations and support files, and skill approval staging."
+    },
+    {
+      "title": "Hermes event hooks",
+      "url": "https://hermesagent.com/docs/user-guide/features/hooks",
+      "claim": "Review due signals and the automatic trigger condition."
+    },
+    {
+      "title": "Hermes turn finalizer source",
+      "url": "https://github.com/NousResearch/hermes-agent/blob/main/agent/turn_finalizer.py",
+      "claim": "Trajectory persistence and post-delivery invocation of background review."
+    },
+    {
+      "title": "Hermes host agent source",
+      "url": "https://github.com/NousResearch/hermes-agent/blob/main/run_agent.py",
+      "claim": "Turn review spawn, cloned input, and dispatch to the optional idle queue."
+    },
+    {
+      "title": "Hermes background-review source",
+      "url": "https://github.com/NousResearch/hermes-agent/blob/main/agent/background_review.py",
+      "claim": "Auxiliary runtime resolution, narrowed review tools, and separate review-usage accounting."
+    },
+    {
+      "title": "Hermes memory tool source",
+      "url": "https://github.com/NousResearch/hermes-agent/blob/main/tools/memory_tool.py",
+      "claim": "Deterministic memory write operations and their local data model."
+    },
+    {
+      "title": "Hermes session search tool source",
+      "url": "https://github.com/NousResearch/hermes-agent/blob/main/tools/session_search_tool.py",
+      "claim": "Queryable historical session evidence."
+    },
+    {
+      "title": "Hermes configuration reference",
+      "url": "https://hermesagent.com/docs/user-guide/configuration",
+      "claim": "Auxiliary configuration and fallback to the main model when an override is unresolved."
+    }
+  ],
+  "uncertain": [
+    "verification_needed"
+  ]
+}

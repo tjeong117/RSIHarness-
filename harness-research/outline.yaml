@@ -1,0 +1,37 @@
+topic: harness-research
+items:
+  - name: Hermes Agent
+    category: Learning architecture reference
+    description: >-
+      Trace Nous Research's implementation and official documentation for its
+      background self-improvement loop, persistent memory, on-demand skills,
+      trajectory lookup, auxiliary model selection, staging, and session
+      snapshots. Explain which patterns transfer to a single Pi-style project
+      with Qwen execution and GLM per-task review, when writes become visible,
+      and which validation and promotion behavior our project must supply.
+      Use official docs and primary source, and cite exact paths when possible.
+  - name: Pi
+    category: Candidate runtime
+    description: >-
+      Assess the current Pi SDK and core packages for an integrated agent
+      project with Qwen executing and GLM reviewing and editing after graded
+      tasks. Verify its provider configuration, custom tool and session
+      boundaries, transcript and usage capture, candidate reload, and
+      implications for Harbor BIRD integration. Compare the SDK and the
+      lower-level agent core at the boundaries that matter here. Identify which
+      Goaly API details require a live smoke test. Use current official docs
+      and primary source.
+  - name: PydanticAI and OpenHands
+    category: Alternative runtimes
+    description: >-
+      Compare PydanticAI and the OpenHands Software Agent SDK against the
+      requirements for an integrated Qwen executor and GLM harness editor.
+      Verify custom OpenAI-compatible endpoints, deterministic custom tools,
+      workspace control, typed outputs, traces and resource accounting,
+      reproducibility, and Harbor interoperability where documented. Contrast
+      the likely integration effort for BIRD SQLite and later code tasks with
+      Pi. Use current official docs and primary source for each runtime.
+execution:
+  batch_size: 3
+  items_per_agent: 1
+  output_dir: ./harness-research/results
