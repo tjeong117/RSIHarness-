@@ -1,0 +1,250 @@
+{
+  "snapshot_sha256": "6ff0a0986af1deb2dba662e0d442fe45ef9091be33eaa04748a81acd61992af6",
+  "development": {
+    "wall": 44.89154324994888,
+    "cpu": 1.124348,
+    "calls": 94,
+    "unpriced": 0,
+    "input": 138072,
+    "output": 67454,
+    "cost": 0.10061727499999995,
+    "models": {
+      "qwen/qwen3.6-35b-a3b": {
+        "calls": 89,
+        "cost": 0.07232699999999997,
+        "input": 113586,
+        "output": 65290
+      },
+      "z-ai/glm-5.3": {
+        "calls": 5,
+        "cost": 0.028290275000000004,
+        "input": 24486,
+        "output": 2164
+      }
+    },
+    "outcomes": {
+      "dev00": "01",
+      "dev01": "01",
+      "dev02": "11",
+      "dev03": "01",
+      "dev04": "01",
+      "dev05": "01",
+      "dev06": "01",
+      "dev07": "01",
+      "dev08": "11",
+      "dev09": "01",
+      "dev10": "11",
+      "dev11": "11",
+      "dev12": "11",
+      "dev13": "01",
+      "dev14": "11",
+      "dev15": "11",
+      "dev16": "11",
+      "dev17": "11",
+      "dev18": "01",
+      "dev19": "11"
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "parent": 0,
+        "edit": {
+          "kind": "tool",
+          "evidence": [
+            "dev00",
+            "dev01",
+            "dev03",
+            "dev04",
+            "dev05"
+          ],
+          "hypothesis": "All 10 failures hit OutputTokenLimitExceeded with only 1 call: the model tries to derive the move list by long chain-of-thought and runs out of tokens before submitting. Successes (dev02, dev08, etc.) were short BFS-style cycles. A BFS solver tool computes the shortest valid move list directly, so the model only needs one call plus submit, eliminating token exhaustion. Verified on dev00 via try_tool: returns a 6-move solution for [5,8,8] target 4.",
+          "content": "const obj = typeof input === 'string' ? JSON.parse(input) : input;\nconst capArr = obj.jug_capacities;\nconst tgt = obj.target;\nconst labels = ['A','B','C'];\nconst start = capArr.map(()=>0);\nconst key = s => s.join(',');\nconst seen = new Set([key(start)]);\nlet q = [[start, []]];\nwhile (q.length) {\n  const [st, path] = q.shift();\n  if (st.includes(tgt)) return {moves: path, final: st};\n  for (let i=0;i<capArr.length;i++){\n    for (const act of ['fill','empty']){\n      const ns = st.slice();\n      ns[i] = act==='fill'?capArr[i]:0;\n      const k = key(ns);\n      if(!seen.has(k)){seen.add(k);q.push([ns, path.concat([act+' '+labels[i]])]);}\n    }\n    for (let j=0;j<capArr.length;j++){\n      if(i===j) continue;\n      const ns = st.slice();\n      const amt = Math.min(st[i], capArr[j]-st[j]);\n      if(amt<=0) continue;\n      ns[i]-=amt; ns[j]+=amt;\n      const k = key(ns);\n      if(!seen.has(k)){seen.add(k);q.push([ns, path.concat(['pour '+labels[i]+'->'+labels[j]])]);}\n    }\n  }\n}\nreturn {error:'no solution found', target: tgt, caps: capArr};",
+          "name": "solve_jugs",
+          "description": "Call first for any water-jug task. Parses capacities and target, runs BFS, returns the shortest move list (e.g. \"fill A\", \"pour A->B\") ending with the target litres in some jug. Submit the returned moves directly.",
+          "example_data": "{\"jug_capacities\":[5,8,8],\"target\":4}"
+        },
+        "gains": [
+          "dev00",
+          "dev01",
+          "dev03",
+          "dev04",
+          "dev05",
+          "dev06",
+          "dev07",
+          "dev09",
+          "dev13",
+          "dev18"
+        ],
+        "losses": [],
+        "accept": true,
+        "after": {
+          "solved": 20,
+          "tasks": 20,
+          "input": 75931,
+          "output": 28832,
+          "cost": 0.035034792,
+          "seconds": 88.75387858320028,
+          "calls": 57
+        },
+        "glm": {
+          "calls": 5,
+          "cost": 0.028290275000000004,
+          "input": 24486,
+          "output": 2164
+        },
+        "review": null
+      }
+    ]
+  },
+  "totals": {
+    "baseline": {
+      "solved": 20,
+      "tasks": 60,
+      "input": 107251,
+      "output": 127734,
+      "cost": 0.1277020799999999,
+      "seconds": 293.3466827919474,
+      "calls": 88,
+      "scores": [
+        7,
+        8,
+        5
+      ],
+      "accuracy": 0.33333333333333337,
+      "sd": 0.07637626158259733,
+      "failures": {
+        "OutputTokenLimitExceeded": 40
+      },
+      "used": {
+        "submit": 20,
+        "simulate": 22
+      }
+    },
+    "selected": {
+      "solved": 56,
+      "tasks": 60,
+      "input": 173605,
+      "output": 61296,
+      "cost": 0.07611606000000001,
+      "seconds": 238.37094404106028,
+      "calls": 163,
+      "scores": [
+        19,
+        18,
+        19
+      ],
+      "accuracy": 0.9333333333333333,
+      "sd": 0.028867513459481287,
+      "failures": {
+        "OutputTokenLimitExceeded": 4
+      },
+      "used": {
+        "submit": 56,
+        "simulate": 46,
+        "solve_jugs": 57
+      }
+    }
+  },
+  "test": {
+    "wall": 91.40195687499363,
+    "cpu": 3.2243939999999998,
+    "calls": 251,
+    "unpriced": 0,
+    "input": 280856,
+    "output": 189030,
+    "cost": 0.20381814000000015
+  },
+  "paired": {
+    "delta": 0.6,
+    "interval": [
+      0.36666666666666664,
+      0.7833333333333333
+    ],
+    "up": 17,
+    "down": 1
+  },
+  "gains": 39,
+  "losses": 3,
+  "outcomes": {
+    "new00": [
+      "111",
+      "000"
+    ],
+    "new01": [
+      "000",
+      "111"
+    ],
+    "new02": [
+      "111",
+      "111"
+    ],
+    "new03": [
+      "100",
+      "111"
+    ],
+    "new04": [
+      "000",
+      "111"
+    ],
+    "new05": [
+      "010",
+      "111"
+    ],
+    "new06": [
+      "000",
+      "111"
+    ],
+    "new07": [
+      "010",
+      "111"
+    ],
+    "new08": [
+      "100",
+      "111"
+    ],
+    "new09": [
+      "000",
+      "111"
+    ],
+    "new10": [
+      "100",
+      "111"
+    ],
+    "new11": [
+      "011",
+      "111"
+    ],
+    "new12": [
+      "000",
+      "111"
+    ],
+    "new13": [
+      "011",
+      "111"
+    ],
+    "new14": [
+      "111",
+      "111"
+    ],
+    "new15": [
+      "000",
+      "111"
+    ],
+    "new16": [
+      "110",
+      "111"
+    ],
+    "new17": [
+      "000",
+      "111"
+    ],
+    "new18": [
+      "000",
+      "111"
+    ],
+    "new19": [
+      "000",
+      "101"
+    ]
+  }
+}

@@ -1,0 +1,1209 @@
+{
+  "model": "qwen/qwen3.6-35b-a3b",
+  "total": {
+    "calls": 3615,
+    "unpriced": 2,
+    "reserved": 0.1104375,
+    "cost": 3.121000987999996,
+    "input": 10932066,
+    "output": 2086585
+  },
+  "benchmarks": {
+    "jugs": {
+      "config": {
+        "snapshot": "6ff0a0986af1deb2dba662e0d442fe45ef9091be33eaa04748a81acd61992af6",
+        "protocol": "924065cab5c8e2e34f3b351480b6da82b51c53abf9048793c3e9a74ae1334cbf",
+        "arms": [
+          "regular",
+          "minimal",
+          "javascript",
+          "human",
+          "frozen"
+        ],
+        "prompt": "Submit the complete move list."
+      },
+      "results": {
+        "regular": {
+          "solved": 0,
+          "tasks": 60,
+          "input": 31896,
+          "output": 122880,
+          "cost": 0.11441952000000002,
+          "seconds": 347.3543571223272,
+          "calls": 60,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            0,
+            0,
+            0
+          ],
+          "accuracy": 0.0,
+          "sd": 0.0,
+          "outcomes": {
+            "new00": "000",
+            "new01": "000",
+            "new02": "000",
+            "new03": "000",
+            "new04": "000",
+            "new05": "000",
+            "new06": "000",
+            "new07": "000",
+            "new08": "000",
+            "new09": "000",
+            "new10": "000",
+            "new11": "000",
+            "new12": "000",
+            "new13": "000",
+            "new14": "000",
+            "new15": "000",
+            "new16": "000",
+            "new17": "000",
+            "new18": "000",
+            "new19": "000"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 60
+          },
+          "used": {},
+          "used_on_pass": {},
+          "to_frozen": {
+            "delta": 0.8666666666666667,
+            "interval": [
+              0.7666666666666667,
+              0.95
+            ],
+            "up": 20,
+            "down": 0,
+            "wins": 52,
+            "losses": 0
+          }
+        },
+        "minimal": {
+          "solved": 0,
+          "tasks": 60,
+          "input": 26732,
+          "output": 122880,
+          "cost": 0.11488830000000004,
+          "seconds": 430.0068804118782,
+          "calls": 60,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            0,
+            0,
+            0
+          ],
+          "accuracy": 0.0,
+          "sd": 0.0,
+          "outcomes": {
+            "new00": "000",
+            "new01": "000",
+            "new02": "000",
+            "new03": "000",
+            "new04": "000",
+            "new05": "000",
+            "new06": "000",
+            "new07": "000",
+            "new08": "000",
+            "new09": "000",
+            "new10": "000",
+            "new11": "000",
+            "new12": "000",
+            "new13": "000",
+            "new14": "000",
+            "new15": "000",
+            "new16": "000",
+            "new17": "000",
+            "new18": "000",
+            "new19": "000"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 60
+          },
+          "used": {},
+          "used_on_pass": {},
+          "to_frozen": {
+            "delta": 0.8666666666666667,
+            "interval": [
+              0.7666666666666667,
+              0.95
+            ],
+            "up": 20,
+            "down": 0,
+            "wins": 52,
+            "losses": 0
+          }
+        },
+        "javascript": {
+          "solved": 10,
+          "tasks": 60,
+          "input": 114331,
+          "output": 137104,
+          "cost": 0.13910813999999994,
+          "seconds": 542.8145478732185,
+          "calls": 85,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            2,
+            4,
+            4
+          ],
+          "accuracy": 0.16666666666666666,
+          "sd": 0.057735026918962574,
+          "outcomes": {
+            "new00": "001",
+            "new01": "000",
+            "new02": "011",
+            "new03": "110",
+            "new04": "100",
+            "new05": "000",
+            "new06": "000",
+            "new07": "000",
+            "new08": "000",
+            "new09": "000",
+            "new10": "000",
+            "new11": "000",
+            "new12": "001",
+            "new13": "000",
+            "new14": "011",
+            "new15": "000",
+            "new16": "000",
+            "new17": "000",
+            "new18": "000",
+            "new19": "010"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 50
+          },
+          "used": {
+            "run_javascript": 7,
+            "simulate": 9,
+            "submit": 10
+          },
+          "used_on_pass": {
+            "run_javascript": 6,
+            "simulate": 8,
+            "submit": 10
+          },
+          "to_frozen": {
+            "delta": 0.7,
+            "interval": [
+              0.55,
+              0.85
+            ],
+            "up": 19,
+            "down": 0,
+            "wins": 44,
+            "losses": 2
+          }
+        },
+        "human": {
+          "solved": 20,
+          "tasks": 60,
+          "input": 82970,
+          "output": 117549,
+          "cost": 0.1157376359999999,
+          "seconds": 356.15197237208486,
+          "calls": 83,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            6,
+            6,
+            8
+          ],
+          "accuracy": 0.3333333333333333,
+          "sd": 0.057735026918962574,
+          "outcomes": {
+            "new00": "011",
+            "new01": "000",
+            "new02": "111",
+            "new03": "100",
+            "new04": "000",
+            "new05": "100",
+            "new06": "000",
+            "new07": "001",
+            "new08": "011",
+            "new09": "000",
+            "new10": "010",
+            "new11": "111",
+            "new12": "000",
+            "new13": "001",
+            "new14": "111",
+            "new15": "000",
+            "new16": "000",
+            "new17": "100",
+            "new18": "001",
+            "new19": "000"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 40
+          },
+          "used": {
+            "simulate": 21,
+            "submit": 20
+          },
+          "used_on_pass": {
+            "simulate": 20,
+            "submit": 20
+          },
+          "to_frozen": {
+            "delta": 0.5333333333333333,
+            "interval": [
+              0.35,
+              0.7
+            ],
+            "up": 15,
+            "down": 1,
+            "wins": 34,
+            "losses": 2
+          }
+        },
+        "frozen": {
+          "solved": 52,
+          "tasks": 60,
+          "input": 170864,
+          "output": 69953,
+          "cost": 0.08346137999999999,
+          "seconds": 282.65487574995495,
+          "calls": 158,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            17,
+            17,
+            18
+          ],
+          "accuracy": 0.8666666666666667,
+          "sd": 0.028867513459481287,
+          "outcomes": {
+            "new00": "010",
+            "new01": "111",
+            "new02": "111",
+            "new03": "111",
+            "new04": "101",
+            "new05": "111",
+            "new06": "111",
+            "new07": "110",
+            "new08": "111",
+            "new09": "111",
+            "new10": "111",
+            "new11": "111",
+            "new12": "011",
+            "new13": "001",
+            "new14": "111",
+            "new15": "111",
+            "new16": "111",
+            "new17": "111",
+            "new18": "111",
+            "new19": "101"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 8
+          },
+          "used": {
+            "simulate": 46,
+            "solve_jugs": 52,
+            "submit": 52
+          },
+          "used_on_pass": {
+            "simulate": 46,
+            "solve_jugs": 52,
+            "submit": 52
+          }
+        }
+      },
+      "calls": 446,
+      "unpriced": 0,
+      "reserved": 0,
+      "cost": 0.5676149760000003,
+      "input": 426793,
+      "output": 570366,
+      "wall": 379.78635229193605,
+      "cpu": 5.3092179999999995
+    },
+    "bird": {
+      "config": {
+        "snapshot": "a7484c357b266ab9e3d3c000538985cb8af9648fc3f57f0e501e247ebcc455a7",
+        "protocol": "924065cab5c8e2e34f3b351480b6da82b51c53abf9048793c3e9a74ae1334cbf",
+        "arms": [
+          "regular",
+          "minimal",
+          "human"
+        ],
+        "prompt": "Submit one SQLite query for the question and evidence."
+      },
+      "results": {
+        "regular": {
+          "solved": 43,
+          "tasks": 84,
+          "input": 1199538,
+          "output": 152178,
+          "cost": 0.2777532959999999,
+          "seconds": 1766.9251442876412,
+          "calls": 514,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            16,
+            14,
+            13
+          ],
+          "accuracy": 0.5119047619047619,
+          "sd": 0.0545544725589981,
+          "outcomes": {
+            "54": "111",
+            "59": "000",
+            "82": "000",
+            "81": "000",
+            "122": "111",
+            "129": "111",
+            "142": "100",
+            "136": "110",
+            "159": "111",
+            "155": "111",
+            "152": "111",
+            "151": "101",
+            "172": "000",
+            "169": "110",
+            "185": "111",
+            "165": "000",
+            "198": "101",
+            "232": "000",
+            "216": "000",
+            "234": "000",
+            "279": "000",
+            "255": "001",
+            "278": "110",
+            "266": "000",
+            "424": "110",
+            "467": "111",
+            "389": "011",
+            "426": "111"
+          },
+          "errors": {
+            "different values": 19,
+            "distinct row count": 7,
+            "column count": 12,
+            "OutputTokenLimitExceeded": 1,
+            "invalid or timed out SQL": 2
+          },
+          "used": {
+            "describe_schema": 84,
+            "run_sql": 84,
+            "submit": 83
+          },
+          "used_on_pass": {
+            "describe_schema": 43,
+            "run_sql": 43,
+            "submit": 43
+          },
+          "to_frozen": {
+            "delta": 0.047619047619047616,
+            "interval": [
+              -0.09523809523809523,
+              0.17857142857142858
+            ],
+            "up": 9,
+            "down": 4,
+            "wins": 13,
+            "losses": 9
+          }
+        },
+        "minimal": {
+          "solved": 10,
+          "tasks": 84,
+          "input": 184885,
+          "output": 132307,
+          "cost": 0.1412900220000001,
+          "seconds": 1325.1821575422073,
+          "calls": 168,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            3,
+            3,
+            4
+          ],
+          "accuracy": 0.11904761904761904,
+          "sd": 0.020619652471058063,
+          "outcomes": {
+            "54": "000",
+            "59": "000",
+            "82": "000",
+            "81": "000",
+            "122": "000",
+            "129": "111",
+            "142": "000",
+            "136": "000",
+            "159": "000",
+            "155": "000",
+            "152": "110",
+            "151": "000",
+            "172": "000",
+            "169": "001",
+            "185": "101",
+            "165": "000",
+            "198": "000",
+            "232": "000",
+            "216": "000",
+            "234": "000",
+            "279": "000",
+            "255": "000",
+            "278": "000",
+            "266": "000",
+            "424": "000",
+            "467": "011",
+            "389": "000",
+            "426": "000"
+          },
+          "errors": {
+            "distinct row count": 14,
+            "different values": 26,
+            "OutputTokenLimitExceeded": 13,
+            "column count": 17,
+            "invalid or timed out SQL": 4
+          },
+          "used": {
+            "describe_schema": 84,
+            "submit": 71
+          },
+          "used_on_pass": {
+            "describe_schema": 10,
+            "submit": 10
+          },
+          "to_frozen": {
+            "delta": 0.44047619047619047,
+            "interval": [
+              0.27380952380952384,
+              0.6071428571428571
+            ],
+            "up": 17,
+            "down": 1,
+            "wins": 38,
+            "losses": 1
+          }
+        },
+        "human": {
+          "solved": 47,
+          "tasks": 84,
+          "input": 1221306,
+          "output": 156707,
+          "cost": 0.2845673159999999,
+          "seconds": 2400.020500914543,
+          "calls": 516,
+          "unpriced": 2,
+          "reserved": 0.1104375,
+          "scores": [
+            14,
+            18,
+            15
+          ],
+          "accuracy": 0.5595238095238095,
+          "sd": 0.0743452142666476,
+          "outcomes": {
+            "54": "111",
+            "59": "000",
+            "82": "000",
+            "81": "010",
+            "122": "111",
+            "129": "011",
+            "142": "111",
+            "136": "111",
+            "159": "111",
+            "155": "000",
+            "152": "111",
+            "151": "000",
+            "172": "000",
+            "169": "111",
+            "185": "111",
+            "165": "000",
+            "198": "110",
+            "232": "000",
+            "216": "000",
+            "234": "010",
+            "279": "000",
+            "255": "111",
+            "278": "000",
+            "266": "011",
+            "424": "111",
+            "467": "111",
+            "389": "111",
+            "426": "111"
+          },
+          "errors": {
+            "different values": 18,
+            "distinct row count": 5,
+            "invalid or timed out SQL": 2,
+            "column count": 10,
+            "TimeoutError": 2
+          },
+          "used": {
+            "describe_schema": 84,
+            "run_sql": 84,
+            "submit": 82
+          },
+          "used_on_pass": {
+            "describe_schema": 47,
+            "run_sql": 47,
+            "submit": 47
+          }
+        }
+      },
+      "calls": 1198,
+      "unpriced": 2,
+      "reserved": 0.1104375,
+      "cost": 0.7036106339999997,
+      "input": 2605729,
+      "output": 441192,
+      "wall": 816.2941028759815,
+      "cpu": 79.586205
+    },
+    "bfcl": {
+      "config": {
+        "snapshot": "69bf7e80ea09b1a31fd45c691f3869927429b6c48b48f44f5888530c9ba42fe7",
+        "protocol": "924065cab5c8e2e34f3b351480b6da82b51c53abf9048793c3e9a74ae1334cbf",
+        "arms": [
+          "regular",
+          "human",
+          "frozen"
+        ],
+        "prompt": "Complete the user's requests in the simulated environment."
+      },
+      "results": {
+        "regular": {
+          "solved": 33,
+          "tasks": 54,
+          "input": 2465205,
+          "output": 141783,
+          "cost": 0.40164790000000045,
+          "seconds": 949.9789299581898,
+          "calls": 496,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            11,
+            11,
+            11
+          ],
+          "accuracy": 0.6111111111111112,
+          "sd": 0.0,
+          "outcomes": {
+            "multi_turn_base_184": "010",
+            "multi_turn_base_154": "111",
+            "multi_turn_base_169": "111",
+            "multi_turn_base_171": "000",
+            "multi_turn_base_199": "001",
+            "multi_turn_base_185": "000",
+            "multi_turn_base_176": "000",
+            "multi_turn_base_187": "000",
+            "multi_turn_base_178": "000",
+            "multi_turn_base_181": "111",
+            "multi_turn_base_162": "100",
+            "multi_turn_base_160": "111",
+            "multi_turn_base_163": "111",
+            "multi_turn_base_150": "111",
+            "multi_turn_base_182": "111",
+            "multi_turn_base_159": "111",
+            "multi_turn_base_167": "111",
+            "multi_turn_base_191": "111"
+          },
+          "errors": {
+            "state mismatch": 13,
+            "UsageLimitExceeded": 1,
+            "empty turn": 2,
+            "missing response": 5
+          },
+          "used": {
+            "book_flight": 39,
+            "cancel_booking": 21,
+            "close_ticket": 6,
+            "compute_exchange_rate": 13,
+            "contact_customer_support": 12,
+            "create_ticket": 12,
+            "delete_message": 3,
+            "get_all_credit_cards": 1,
+            "get_credit_card_balance": 2,
+            "get_flight_cost": 42,
+            "get_nearest_airport_by_city": 28,
+            "get_user_id": 1,
+            "list_all_airports": 12,
+            "list_users": 1,
+            "message_login": 4,
+            "purchase_insurance": 14,
+            "register_credit_card": 3,
+            "retrieve_invoice": 23,
+            "send_message": 8,
+            "set_budget_limit": 20,
+            "ticket_login": 9,
+            "travel_get_login_status": 2,
+            "verify_traveler_information": 9,
+            "view_messages_sent": 9
+          },
+          "used_on_pass": {
+            "book_flight": 27,
+            "cancel_booking": 13,
+            "close_ticket": 4,
+            "compute_exchange_rate": 10,
+            "contact_customer_support": 4,
+            "create_ticket": 3,
+            "delete_message": 1,
+            "get_credit_card_balance": 2,
+            "get_flight_cost": 30,
+            "get_nearest_airport_by_city": 21,
+            "list_all_airports": 4,
+            "message_login": 1,
+            "purchase_insurance": 3,
+            "retrieve_invoice": 8,
+            "send_message": 2,
+            "set_budget_limit": 16,
+            "ticket_login": 3,
+            "verify_traveler_information": 9,
+            "view_messages_sent": 5
+          },
+          "to_frozen": {
+            "delta": -0.07407407407407407,
+            "interval": [
+              -0.2037037037037037,
+              0.018518518518518517
+            ],
+            "up": 1,
+            "down": 3,
+            "wins": 2,
+            "losses": 6
+          }
+        },
+        "human": {
+          "solved": 30,
+          "tasks": 54,
+          "input": 2480909,
+          "output": 136462,
+          "cost": 0.3998194400000001,
+          "seconds": 755.7429503770545,
+          "calls": 502,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            11,
+            9,
+            10
+          ],
+          "accuracy": 0.5555555555555556,
+          "sd": 0.05555555555555555,
+          "outcomes": {
+            "multi_turn_base_184": "000",
+            "multi_turn_base_154": "111",
+            "multi_turn_base_169": "111",
+            "multi_turn_base_171": "000",
+            "multi_turn_base_199": "000",
+            "multi_turn_base_185": "000",
+            "multi_turn_base_176": "000",
+            "multi_turn_base_187": "000",
+            "multi_turn_base_178": "000",
+            "multi_turn_base_181": "111",
+            "multi_turn_base_162": "101",
+            "multi_turn_base_160": "111",
+            "multi_turn_base_163": "111",
+            "multi_turn_base_150": "111",
+            "multi_turn_base_182": "111",
+            "multi_turn_base_159": "100",
+            "multi_turn_base_167": "111",
+            "multi_turn_base_191": "111"
+          },
+          "errors": {
+            "state mismatch": 17,
+            "empty turn": 3,
+            "missing response": 4
+          },
+          "used": {
+            "book_flight": 39,
+            "cancel_booking": 21,
+            "close_ticket": 6,
+            "compute_exchange_rate": 14,
+            "contact_customer_support": 12,
+            "create_ticket": 12,
+            "delete_message": 3,
+            "get_all_credit_cards": 1,
+            "get_credit_card_balance": 3,
+            "get_flight_cost": 42,
+            "get_nearest_airport_by_city": 27,
+            "list_all_airports": 9,
+            "message_login": 6,
+            "purchase_insurance": 15,
+            "register_credit_card": 3,
+            "retrieve_invoice": 24,
+            "send_message": 9,
+            "set_budget_limit": 21,
+            "ticket_login": 9,
+            "travel_get_login_status": 3,
+            "verify_traveler_information": 9,
+            "view_messages_sent": 9
+          },
+          "used_on_pass": {
+            "book_flight": 24,
+            "cancel_booking": 12,
+            "close_ticket": 5,
+            "compute_exchange_rate": 11,
+            "contact_customer_support": 3,
+            "create_ticket": 3,
+            "get_credit_card_balance": 3,
+            "get_flight_cost": 27,
+            "get_nearest_airport_by_city": 22,
+            "list_all_airports": 3,
+            "purchase_insurance": 1,
+            "retrieve_invoice": 6,
+            "set_budget_limit": 17,
+            "ticket_login": 3,
+            "verify_traveler_information": 9,
+            "view_messages_sent": 3
+          },
+          "to_frozen": {
+            "delta": -0.018518518518518517,
+            "interval": [
+              -0.16666666666666666,
+              0.1111111111111111
+            ],
+            "up": 1,
+            "down": 1,
+            "wins": 3,
+            "losses": 4
+          }
+        },
+        "frozen": {
+          "solved": 29,
+          "tasks": 54,
+          "input": 2551829,
+          "output": 115742,
+          "cost": 0.387462926,
+          "seconds": 1028.1637939612847,
+          "calls": 496,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            9,
+            10,
+            10
+          ],
+          "accuracy": 0.5370370370370371,
+          "sd": 0.032075014954979206,
+          "outcomes": {
+            "multi_turn_base_184": "000",
+            "multi_turn_base_154": "000",
+            "multi_turn_base_169": "111",
+            "multi_turn_base_171": "000",
+            "multi_turn_base_199": "000",
+            "multi_turn_base_185": "000",
+            "multi_turn_base_176": "000",
+            "multi_turn_base_187": "000",
+            "multi_turn_base_178": "000",
+            "multi_turn_base_181": "111",
+            "multi_turn_base_162": "011",
+            "multi_turn_base_160": "111",
+            "multi_turn_base_163": "111",
+            "multi_turn_base_150": "111",
+            "multi_turn_base_182": "111",
+            "multi_turn_base_159": "111",
+            "multi_turn_base_167": "111",
+            "multi_turn_base_191": "111"
+          },
+          "errors": {
+            "state mismatch": 15,
+            "missing response": 7,
+            "empty turn": 3
+          },
+          "used": {
+            "book_flight": 39,
+            "cancel_booking": 21,
+            "close_ticket": 6,
+            "compute_exchange_rate": 14,
+            "contact_customer_support": 12,
+            "create_ticket": 12,
+            "delete_message": 3,
+            "get_booking_history": 1,
+            "get_flight_cost": 39,
+            "get_nearest_airport_by_city": 30,
+            "get_user_id": 2,
+            "list_all_airports": 9,
+            "list_users": 2,
+            "message_get_login_status": 1,
+            "message_login": 4,
+            "purchase_insurance": 15,
+            "register_credit_card": 3,
+            "retrieve_invoice": 24,
+            "send_message": 8,
+            "set_budget_limit": 21,
+            "ticket_login": 9,
+            "travel_get_login_status": 2,
+            "verify_traveler_information": 9,
+            "view_messages_sent": 8
+          },
+          "used_on_pass": {
+            "book_flight": 23,
+            "cancel_booking": 12,
+            "close_ticket": 5,
+            "compute_exchange_rate": 11,
+            "contact_customer_support": 3,
+            "create_ticket": 3,
+            "get_flight_cost": 26,
+            "get_nearest_airport_by_city": 20,
+            "list_all_airports": 5,
+            "purchase_insurance": 3,
+            "retrieve_invoice": 6,
+            "set_budget_limit": 14,
+            "ticket_login": 3,
+            "verify_traveler_information": 6
+          }
+        }
+      },
+      "calls": 1494,
+      "unpriced": 0,
+      "reserved": 0,
+      "cost": 1.1889302659999994,
+      "input": 7497943,
+      "output": 393987,
+      "wall": 551.1770343740936,
+      "cpu": 19.997998000000003
+    },
+    "dyck": {
+      "config": {
+        "snapshot": "a02b042c2aaa2bb8ebad6c8f38a5296067e5691e008be2960049ff256d977128",
+        "protocol": "924065cab5c8e2e34f3b351480b6da82b51c53abf9048793c3e9a74ae1334cbf",
+        "arms": [
+          "regular",
+          "minimal",
+          "javascript",
+          "human",
+          "frozen"
+        ],
+        "prompt": "Submit only the missing closing brackets separated by single spaces."
+      },
+      "results": {
+        "regular": {
+          "solved": 1,
+          "tasks": 72,
+          "input": 37775,
+          "output": 149237,
+          "cost": 0.13884630000000003,
+          "seconds": 442.7184423720464,
+          "calls": 73,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            0,
+            0,
+            1
+          ],
+          "accuracy": 0.013888888888888888,
+          "sd": 0.024056261216234404,
+          "outcomes": {
+            "54": "000",
+            "13": "000",
+            "73": "000",
+            "87": "001",
+            "2": "000",
+            "198": "000",
+            "237": "000",
+            "88": "000",
+            "195": "000",
+            "189": "000",
+            "102": "000",
+            "174": "000",
+            "139": "000",
+            "184": "000",
+            "135": "000",
+            "186": "000",
+            "209": "000",
+            "112": "000",
+            "109": "000",
+            "95": "000",
+            "227": "000",
+            "235": "000",
+            "215": "000",
+            "122": "000"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 71
+          },
+          "used": {
+            "counts": 1,
+            "submit": 1
+          },
+          "used_on_pass": {
+            "counts": 1,
+            "submit": 1
+          },
+          "to_frozen": {
+            "delta": 0.8194444444444444,
+            "interval": [
+              0.7361111111111112,
+              0.9027777777777778
+            ],
+            "up": 24,
+            "down": 0,
+            "wins": 59,
+            "losses": 0
+          }
+        },
+        "minimal": {
+          "solved": 0,
+          "tasks": 72,
+          "input": 32169,
+          "output": 147456,
+          "cost": 0.13657067999999997,
+          "seconds": 428.2089299180079,
+          "calls": 72,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            0,
+            0,
+            0
+          ],
+          "accuracy": 0.0,
+          "sd": 0.0,
+          "outcomes": {
+            "54": "000",
+            "13": "000",
+            "73": "000",
+            "87": "000",
+            "2": "000",
+            "198": "000",
+            "237": "000",
+            "88": "000",
+            "195": "000",
+            "189": "000",
+            "102": "000",
+            "174": "000",
+            "139": "000",
+            "184": "000",
+            "135": "000",
+            "186": "000",
+            "209": "000",
+            "112": "000",
+            "109": "000",
+            "95": "000",
+            "227": "000",
+            "235": "000",
+            "215": "000",
+            "122": "000"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 72
+          },
+          "used": {},
+          "used_on_pass": {},
+          "to_frozen": {
+            "delta": 0.8333333333333334,
+            "interval": [
+              0.75,
+              0.9166666666666666
+            ],
+            "up": 24,
+            "down": 0,
+            "wins": 60,
+            "losses": 0
+          }
+        },
+        "javascript": {
+          "solved": 4,
+          "tasks": 72,
+          "input": 200185,
+          "output": 187804,
+          "cost": 0.19276279199999993,
+          "seconds": 640.6792811262421,
+          "calls": 144,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            1,
+            0,
+            3
+          ],
+          "accuracy": 0.05555555555555555,
+          "sd": 0.06364688465216445,
+          "outcomes": {
+            "54": "000",
+            "13": "000",
+            "73": "000",
+            "87": "000",
+            "2": "000",
+            "198": "101",
+            "237": "001",
+            "88": "000",
+            "195": "000",
+            "189": "000",
+            "102": "000",
+            "174": "001",
+            "139": "000",
+            "184": "000",
+            "135": "000",
+            "186": "000",
+            "209": "000",
+            "112": "000",
+            "109": "000",
+            "95": "000",
+            "227": "000",
+            "235": "000",
+            "215": "000",
+            "122": "000"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 65,
+            "completion mismatch": 3
+          },
+          "used": {
+            "counts": 17,
+            "run_javascript": 16,
+            "submit": 7
+          },
+          "used_on_pass": {
+            "counts": 4,
+            "run_javascript": 4,
+            "submit": 4
+          },
+          "to_frozen": {
+            "delta": 0.7777777777777778,
+            "interval": [
+              0.6805555555555556,
+              0.875
+            ],
+            "up": 24,
+            "down": 0,
+            "wins": 56,
+            "losses": 0
+          }
+        },
+        "human": {
+          "solved": 0,
+          "tasks": 72,
+          "input": 36993,
+          "output": 147456,
+          "cost": 0.13714956000000006,
+          "seconds": 434.7587096678326,
+          "calls": 72,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            0,
+            0,
+            0
+          ],
+          "accuracy": 0.0,
+          "sd": 0.0,
+          "outcomes": {
+            "54": "000",
+            "13": "000",
+            "73": "000",
+            "87": "000",
+            "2": "000",
+            "198": "000",
+            "237": "000",
+            "88": "000",
+            "195": "000",
+            "189": "000",
+            "102": "000",
+            "174": "000",
+            "139": "000",
+            "184": "000",
+            "135": "000",
+            "186": "000",
+            "209": "000",
+            "112": "000",
+            "109": "000",
+            "95": "000",
+            "227": "000",
+            "235": "000",
+            "215": "000",
+            "122": "000"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 72
+          },
+          "used": {},
+          "used_on_pass": {},
+          "to_frozen": {
+            "delta": 0.8333333333333334,
+            "interval": [
+              0.75,
+              0.9166666666666666
+            ],
+            "up": 24,
+            "down": 0,
+            "wins": 60,
+            "losses": 0
+          }
+        },
+        "frozen": {
+          "solved": 60,
+          "tasks": 72,
+          "input": 94479,
+          "output": 49087,
+          "cost": 0.055515779999999994,
+          "seconds": 254.553586074966,
+          "calls": 116,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            18,
+            19,
+            23
+          ],
+          "accuracy": 0.8333333333333334,
+          "sd": 0.11023963796102461,
+          "outcomes": {
+            "54": "111",
+            "13": "111",
+            "73": "001",
+            "87": "111",
+            "2": "110",
+            "198": "111",
+            "237": "011",
+            "88": "011",
+            "195": "111",
+            "189": "111",
+            "102": "011",
+            "174": "111",
+            "139": "101",
+            "184": "101",
+            "135": "101",
+            "186": "111",
+            "209": "111",
+            "112": "001",
+            "109": "111",
+            "95": "111",
+            "227": "111",
+            "235": "111",
+            "215": "111",
+            "122": "011"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 12
+          },
+          "used": {
+            "close_brackets": 44,
+            "submit": 60
+          },
+          "used_on_pass": {
+            "close_brackets": 43,
+            "submit": 60
+          }
+        }
+      },
+      "calls": 477,
+      "unpriced": 0,
+      "reserved": 0,
+      "cost": 0.6608451120000002,
+      "input": 401601,
+      "output": 681040,
+      "wall": 324.2274058749899,
+      "cpu": 6.786527000000001
+    }
+  },
+  "providers": {
+    "PrimeIntellect": 3594,
+    "DeepInfra": 19,
+    "unknown": 2
+  }
+}

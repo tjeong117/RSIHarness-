@@ -1,0 +1,143 @@
+{
+  "model": "qwen/qwen3.6-35b-a3b",
+  "total": {
+    "calls": 391,
+    "unpriced": 0,
+    "reserved": 0,
+    "cost": 0.4402771500000003,
+    "input": 752258,
+    "output": 385283
+  },
+  "benchmarks": {
+    "jugs": {
+      "config": {
+        "snapshot": "6ff0a0986af1deb2dba662e0d442fe45ef9091be33eaa04748a81acd61992af6",
+        "protocol": "924065cab5c8e2e34f3b351480b6da82b51c53abf9048793c3e9a74ae1334cbf",
+        "prompt": "Submit the complete move list. Use run_javascript to compute your answer before submitting. Write the code yourself using the input fields in the tool description."
+      },
+      "solved": 26,
+      "tasks": 60,
+      "input": 354700,
+      "output": 166187,
+      "cost": 0.19171533000000004,
+      "seconds": 670.497709330637,
+      "calls": 150,
+      "unpriced": 0,
+      "reserved": 0,
+      "scores": [
+        11,
+        8,
+        7
+      ],
+      "accuracy": 0.43333333333333335,
+      "sd": 0.10408329997330663,
+      "outcomes": {
+        "new00": "000",
+        "new01": "111",
+        "new02": "100",
+        "new03": "000",
+        "new04": "100",
+        "new05": "110",
+        "new06": "001",
+        "new07": "011",
+        "new08": "000",
+        "new09": "011",
+        "new10": "000",
+        "new11": "110",
+        "new12": "101",
+        "new13": "110",
+        "new14": "110",
+        "new15": "101",
+        "new16": "100",
+        "new17": "000",
+        "new18": "100",
+        "new19": "011"
+      },
+      "errors": {
+        "OutputTokenLimitExceeded": 33,
+        "wrong final volumes": 1
+      },
+      "used": {
+        "run_javascript": 26,
+        "simulate": 22,
+        "submit": 27
+      },
+      "used_on_pass": {
+        "run_javascript": 22,
+        "simulate": 20,
+        "submit": 26
+      },
+      "wall": 134.55918850004673,
+      "cpu": 1.90672
+    },
+    "dyck": {
+      "config": {
+        "snapshot": "a02b042c2aaa2bb8ebad6c8f38a5296067e5691e008be2960049ff256d977128",
+        "protocol": "924065cab5c8e2e34f3b351480b6da82b51c53abf9048793c3e9a74ae1334cbf",
+        "prompt": "Submit only the missing closing brackets separated by single spaces. Use run_javascript to compute your answer before submitting. Write the code yourself using the input fields in the tool description."
+      },
+      "solved": 10,
+      "tasks": 72,
+      "input": 397558,
+      "output": 219096,
+      "cost": 0.24856182000000007,
+      "seconds": 1119.372965454124,
+      "calls": 241,
+      "unpriced": 0,
+      "reserved": 0,
+      "scores": [
+        3,
+        4,
+        3
+      ],
+      "accuracy": 0.1388888888888889,
+      "sd": 0.024056261216234404,
+      "outcomes": {
+        "54": "110",
+        "13": "000",
+        "73": "000",
+        "87": "000",
+        "2": "010",
+        "198": "110",
+        "237": "000",
+        "88": "000",
+        "195": "000",
+        "189": "000",
+        "102": "001",
+        "174": "000",
+        "139": "011",
+        "184": "000",
+        "135": "100",
+        "186": "000",
+        "209": "000",
+        "112": "000",
+        "109": "000",
+        "95": "000",
+        "227": "000",
+        "235": "001",
+        "215": "000",
+        "122": "000"
+      },
+      "errors": {
+        "OutputTokenLimitExceeded": 50,
+        "completion mismatch": 12
+      },
+      "used": {
+        "counts": 28,
+        "run_javascript": 45,
+        "submit": 22
+      },
+      "used_on_pass": {
+        "counts": 8,
+        "run_javascript": 10,
+        "submit": 10
+      },
+      "wall": 250.79946208302863,
+      "cpu": 3.781467
+    }
+  },
+  "providers": {
+    "PrimeIntellect": 377,
+    "DeepInfra": 14
+  }
+}

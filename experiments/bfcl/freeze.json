@@ -1,0 +1,71 @@
+{
+  "sha256": "69bf7e80ea09b1a31fd45c691f3869927429b6c48b48f44f5888530c9ba42fe7",
+  "runtime": {
+    "bench": "bfcl",
+    "model": "qwen/qwen3.6-35b-a3b",
+    "endpoint": "https://openrouter.ai/api/v1",
+    "settings": {
+      "temperature": 0,
+      "max_tokens": 2048,
+      "openrouter_reasoning": {
+        "effort": "low"
+      },
+      "openrouter_provider": {
+        "require_parameters": true,
+        "max_price": {
+          "prompt": 2,
+          "completion": 6
+        }
+      }
+    },
+    "sqlite": "3.53.1",
+    "packages": {
+      "pydantic-ai-slim": "2.81.0",
+      "quickjs": "1.19.4",
+      "openai": "3.69.1"
+    },
+    "source": {
+      "executor.py": "b99ced834ea215e909e08c9a269fd7eef7cfdf3ca4ec6fd33b71a29e5ff21d30",
+      "artifacts.py": "07c899a34f1c1c069d7193115ec25708974e19dd6dd841f0959bd3400d9adf6e",
+      "worker.py": "8bc8c2643877cf87078637755f7f0b6d71e79decaf47e474b5cc5cdf38e24611",
+      "benchmarks/__init__.py": "2af746f34f231fa03cbd17758e2cd73feefcd8637a5fa2322248cb964c3fa441",
+      "benchmarks/bfcl.py": "6d66aadcabb97f80e0f96fd52d1e7c35bd6ef96b193b547aaf4f5fee41ee1de3",
+      "benchmarks/bfcl_sha256.json": "c834f98f25a812537942f71c88c003cb263c99d61d7285e51a9fa6e573ff8004"
+    },
+    "split": "ff0263701ab047290175076044c3255e5ea1d31fffbe2994fe2692907f24128e"
+  },
+  "baseline": {
+    "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+    "memory": "",
+    "skill": null,
+    "program": null,
+    "workflow": "standard"
+  },
+  "selected": {
+    "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+    "memory": "# MEMORY\n\n## Match requests to actual state, not literal wording\n- Users misname cities/dates. Before saying \"not found\", check booking history and match on any attribute (date, class). If one booking plausibly matches (\"the flight on the 15th\"), act on it.\n- \"Cancel the ticket\" ≠ cancel the booking. Tickets: create/edit/resolve/close_ticket. Bookings: cancel_booking. Read the noun.\n- If a ticket must \"incorporate the exchange with customer support\", fetch the real support conversation (search_messages / contact history) and put its actual content in the description — never generic text.\n- Use exact parameters the user gives (e.g. empty resolution note = empty string).\n- \"Resolve/close the ticket conclusively\" = resolve_ticket then close_ticket, both.\n\n## Efficiency (call budget is tight)\n- Plan the full tool sequence before calling.\n- Skip unrequested lookups (list_all_airports, set_budget_limit). Don't repeat a successful book_flight; if it returns success, stop and reply.\n- Always leave budget to submit a brief final answer in the same turn.",
+    "skill": null,
+    "program": null,
+    "workflow": "standard"
+  },
+  "round": 3,
+  "start": {
+    "solved": 5,
+    "tasks": 12,
+    "input": 547310,
+    "output": 26665,
+    "cost": 0.085906548,
+    "seconds": 125.10993233171757,
+    "calls": 113
+  },
+  "end": {
+    "solved": 8,
+    "tasks": 12,
+    "input": 595486,
+    "output": 24907,
+    "cost": 0.096886704,
+    "seconds": 124.7989540839335,
+    "calls": 117
+  },
+  "stop": "Remaining failures are heterogeneous: 197 shows credit_card_list state mismatch despite a correct register+purchase sequence; 173/196 fail on ticket_queue state though memory already covers ticket-vs-booking and resolve/close ordering, and a prior ticket skill regressed 152; 155 fails with \"missing response\" after a successful book_flight. No single text edit plausibly fixes these without risking the 8 current successes, and similar edits were already tried and rejected. No useful testable hypothesis remains within headroom."
+}

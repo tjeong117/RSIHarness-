@@ -1,0 +1,5 @@
+pydantic-ai-slim[openrouter]==2.81.0
+openai==3.69.1
+httpx2==2.18.1
+python-dotenv==1.1.0
+quickjs==1.19.4

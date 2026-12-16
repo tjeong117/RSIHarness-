@@ -1,0 +1,389 @@
+{
+  "snapshot_sha256": "69bf7e80ea09b1a31fd45c691f3869927429b6c48b48f44f5888530c9ba42fe7",
+  "development": {
+    "wall": 130.12388274993282,
+    "cpu": 5.612005,
+    "calls": 475,
+    "unpriced": 0,
+    "input": 2396724,
+    "output": 111672,
+    "cost": 0.4068483770000003,
+    "models": {
+      "qwen/qwen3.6-35b-a3b": {
+        "calls": 461,
+        "cost": 0.36651751200000027,
+        "input": 2325940,
+        "output": 107677
+      },
+      "z-ai/glm-5.3": {
+        "calls": 14,
+        "cost": 0.040330864999999994,
+        "input": 70784,
+        "output": 3995
+      }
+    },
+    "outcomes": {
+      "multi_turn_base_197": "0000",
+      "multi_turn_base_172": "1111",
+      "multi_turn_base_166": "1111",
+      "multi_turn_base_152": "0101",
+      "multi_turn_base_173": "0000",
+      "multi_turn_base_190": "0001",
+      "multi_turn_base_196": "0000",
+      "multi_turn_base_165": "0001",
+      "multi_turn_base_155": "0000",
+      "multi_turn_base_164": "1111",
+      "multi_turn_base_158": "1111",
+      "multi_turn_base_153": "1111"
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "parent": 0,
+        "edit": {
+          "kind": "memory",
+          "evidence": [
+            "multi_turn_base_152",
+            "multi_turn_base_173",
+            "multi_turn_base_190",
+            "multi_turn_base_165",
+            "multi_turn_base_197"
+          ],
+          "hypothesis": "Failures cluster on misreading requests vs. actual state and wasted calls: agent refused to cancel a booking because the user's city mention didn't match, cancelled a booking when a ticket was meant, wrote generic ticket descriptions, and burned the call budget on redundant lookups. Concise state-matching and efficiency guidance should fix several turns without touching successes.",
+          "content": "# MEMORY\n\n## Match requests to actual state, not literal wording\n- Users misname cities/dates. Before saying \"not found\", check booking history and match on any attribute (date, class). If one booking plausibly matches (\"the flight on the 15th\"), act on it.\n- \"Cancel the ticket\" ≠ cancel the booking. Tickets: create/edit/resolve/close_ticket. Bookings: cancel_booking. Read the noun.\n- If a ticket must \"incorporate the exchange with customer support\", fetch the real support conversation and put its actual content in the description — never generic text.\n- Use exact parameters the user gives (e.g. empty resolution note = empty string).\n\n## Efficiency (call budget is tight)\n- Plan the full tool sequence before calling.\n- Skip unrequested lookups (list_all_airports, set_budget_limit). Don't repeat a successful book_flight.\n- Always leave budget to submit a brief final answer in the same turn."
+        },
+        "gains": [
+          "multi_turn_base_152"
+        ],
+        "losses": [],
+        "accept": true,
+        "after": {
+          "solved": 6,
+          "tasks": 12,
+          "input": 580251,
+          "output": 26509,
+          "cost": 0.08941033200000001,
+          "seconds": 123.56192879204173,
+          "calls": 114
+        },
+        "glm": {
+          "calls": 4,
+          "cost": 0.01055576,
+          "input": 18712,
+          "output": 1700
+        },
+        "review": [
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "propose"
+          },
+          {
+            "tool": "propose"
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "parent": 1,
+        "edit": {
+          "kind": "skill",
+          "evidence": [
+            "multi_turn_base_173",
+            "multi_turn_base_190",
+            "multi_turn_base_196",
+            "multi_turn_base_152"
+          ],
+          "hypothesis": "Ticket-related turns keep failing despite memory advice: agent cancelled a booking when a ticket was meant, wrote generic ticket descriptions, and left tickets unresolved. A skill triggered by the word \"ticket\" injects the exact ticket procedure at decision time, which memory alone failed to do.",
+          "content": "## Ticket procedure (tickets are NOT bookings)\n1. Identify the noun: \"cancel/close/resolve the ticket\" → ticket tools (close_ticket, resolve_ticket, edit_ticket, create_ticket). NEVER cancel_booking for a ticket.\n2. Ticket tools need ticket_login first (check ticket_get_login_status if unsure).\n3. To \"cancel\" a ticket: resolve_ticket then close_ticket (or close_ticket directly if resolution not requested).\n4. Creating/editing a ticket that must \"incorporate the exchange with customer support\": first search_messages or contact history to fetch the ACTUAL support conversation, and put its real content in the ticket description. Never write generic text.\n5. Use exact parameters the user gives (e.g. empty resolution note = empty string \"\").\n6. After the final ticket action, always reply briefly in the same turn confirming what was done.",
+          "name": "ticket_actions",
+          "description": "Procedure for any request mentioning a ticket: cancel/close/edit/resolve/create tickets.",
+          "triggers": [
+            "ticket"
+          ]
+        },
+        "gains": [],
+        "losses": [
+          "multi_turn_base_152"
+        ],
+        "accept": false,
+        "after": {
+          "solved": 5,
+          "tasks": 12,
+          "input": 602893,
+          "output": 29596,
+          "cost": 0.094313928,
+          "seconds": 130.32029754167888,
+          "calls": 117
+        },
+        "glm": {
+          "calls": 3,
+          "cost": 0.00861698,
+          "input": 13031,
+          "output": 586
+        },
+        "review": [
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "propose"
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "parent": 1,
+        "edit": {
+          "kind": "memory",
+          "evidence": [
+            "multi_turn_base_173",
+            "multi_turn_base_190",
+            "multi_turn_base_196",
+            "multi_turn_base_165",
+            "multi_turn_base_155"
+          ],
+          "hypothesis": "Ticket turns still fail: agent cancelled a booking when a ticket was meant, wrote generic ticket descriptions, and left tickets open. Also budget exhaustion from repeated book_flight. Memory-only advice failed at decision time; a skill triggered by \"ticket\" injects the exact procedure when needed, and efficiency rules stop repeated book_flight.",
+          "content": "# MEMORY\n\n## Match requests to actual state, not literal wording\n- Users misname cities/dates. Before saying \"not found\", check booking history and match on any attribute (date, class). If one booking plausibly matches (\"the flight on the 15th\"), act on it.\n- \"Cancel the ticket\" ≠ cancel the booking. Tickets: create/edit/resolve/close_ticket. Bookings: cancel_booking. Read the noun.\n- If a ticket must \"incorporate the exchange with customer support\", fetch the real support conversation (search_messages / contact history) and put its actual content in the description — never generic text.\n- Use exact parameters the user gives (e.g. empty resolution note = empty string).\n- \"Resolve/close the ticket conclusively\" = resolve_ticket then close_ticket, both.\n\n## Efficiency (call budget is tight)\n- Plan the full tool sequence before calling.\n- Skip unrequested lookups (list_all_airports, set_budget_limit). Don't repeat a successful book_flight; if it returns success, stop and reply.\n- Always leave budget to submit a brief final answer in the same turn."
+        },
+        "gains": [
+          "multi_turn_base_190",
+          "multi_turn_base_165"
+        ],
+        "losses": [],
+        "accept": true,
+        "after": {
+          "solved": 8,
+          "tasks": 12,
+          "input": 595486,
+          "output": 24907,
+          "cost": 0.096886704,
+          "seconds": 124.7989540839335,
+          "calls": 117
+        },
+        "glm": {
+          "calls": 3,
+          "cost": 0.008616235,
+          "input": 14544,
+          "output": 621
+        },
+        "review": [
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "propose"
+          }
+        ]
+      }
+    ]
+  },
+  "totals": {
+    "baseline": {
+      "solved": 28,
+      "tasks": 54,
+      "input": 2428008,
+      "output": 142948,
+      "cost": 0.401657232,
+      "seconds": 578.1709770021262,
+      "calls": 496,
+      "scores": [
+        10,
+        9,
+        9
+      ],
+      "accuracy": 0.5185185185185186,
+      "sd": 0.032075014954979206,
+      "failures": {
+        "state mismatch: inbox": 3,
+        "UsageLimitExceeded": 1,
+        "empty turn": 3,
+        "missing response": 5,
+        "state mismatch: ticket_queue": 9,
+        "state mismatch: budget_limit": 5
+      },
+      "used": {
+        "delete_message": 3,
+        "book_flight": 39,
+        "view_messages_sent": 8,
+        "send_message": 8,
+        "cancel_booking": 21,
+        "get_flight_cost": 40,
+        "retrieve_invoice": 23,
+        "verify_traveler_information": 9,
+        "get_nearest_airport_by_city": 26,
+        "set_budget_limit": 21,
+        "contact_customer_support": 12,
+        "travel_get_login_status": 4,
+        "compute_exchange_rate": 12,
+        "message_login": 4,
+        "purchase_insurance": 14,
+        "list_all_airports": 9,
+        "create_ticket": 12,
+        "ticket_login": 9,
+        "register_credit_card": 3,
+        "close_ticket": 6,
+        "get_booking_history": 1,
+        "get_credit_card_balance": 1
+      }
+    },
+    "selected": {
+      "solved": 28,
+      "tasks": 54,
+      "input": 2517676,
+      "output": 116141,
+      "cost": 0.38723624400000006,
+      "seconds": 525.5810995417414,
+      "calls": 497,
+      "scores": [
+        10,
+        9,
+        9
+      ],
+      "accuracy": 0.5185185185185186,
+      "sd": 0.032075014954979206,
+      "failures": {
+        "state mismatch: inbox": 3,
+        "missing response": 7,
+        "state mismatch: budget_limit": 2,
+        "empty turn": 3,
+        "state mismatch: ticket_queue": 9,
+        "UsageLimitExceeded": 1,
+        "state mismatch: current_user": 1
+      },
+      "used": {
+        "delete_message": 3,
+        "book_flight": 38,
+        "view_messages_sent": 8,
+        "send_message": 8,
+        "cancel_booking": 21,
+        "get_flight_cost": 39,
+        "retrieve_invoice": 23,
+        "get_nearest_airport_by_city": 30,
+        "verify_traveler_information": 9,
+        "set_budget_limit": 21,
+        "contact_customer_support": 12,
+        "purchase_insurance": 14,
+        "travel_get_login_status": 5,
+        "compute_exchange_rate": 14,
+        "message_login": 4,
+        "list_all_airports": 9,
+        "create_ticket": 12,
+        "ticket_login": 9,
+        "get_booking_history": 2,
+        "register_credit_card": 3,
+        "close_ticket": 6,
+        "get_credit_card_balance": 1,
+        "get_all_credit_cards": 1,
+        "logout": 1
+      }
+    }
+  },
+  "test": {
+    "wall": 173.744162374991,
+    "cpu": 13.328111,
+    "calls": 993,
+    "unpriced": 0,
+    "input": 4945684,
+    "output": 259089,
+    "cost": 0.7888934759999994
+  },
+  "paired": {
+    "delta": 0.0,
+    "interval": [
+      -0.1111111111111111,
+      0.14814814814814814
+    ],
+    "up": 1,
+    "down": 3
+  },
+  "gains": 3,
+  "losses": 3,
+  "outcomes": {
+    "multi_turn_base_184": [
+      "000",
+      "000"
+    ],
+    "multi_turn_base_154": [
+      "100",
+      "000"
+    ],
+    "multi_turn_base_169": [
+      "111",
+      "111"
+    ],
+    "multi_turn_base_171": [
+      "000",
+      "000"
+    ],
+    "multi_turn_base_199": [
+      "000",
+      "000"
+    ],
+    "multi_turn_base_185": [
+      "000",
+      "000"
+    ],
+    "multi_turn_base_176": [
+      "000",
+      "000"
+    ],
+    "multi_turn_base_187": [
+      "000",
+      "000"
+    ],
+    "multi_turn_base_178": [
+      "000",
+      "000"
+    ],
+    "multi_turn_base_181": [
+      "111",
+      "110"
+    ],
+    "multi_turn_base_162": [
+      "111",
+      "101"
+    ],
+    "multi_turn_base_160": [
+      "000",
+      "111"
+    ],
+    "multi_turn_base_163": [
+      "111",
+      "111"
+    ],
+    "multi_turn_base_150": [
+      "111",
+      "111"
+    ],
+    "multi_turn_base_182": [
+      "111",
+      "111"
+    ],
+    "multi_turn_base_159": [
+      "111",
+      "111"
+    ],
+    "multi_turn_base_167": [
+      "111",
+      "111"
+    ],
+    "multi_turn_base_191": [
+      "111",
+      "111"
+    ]
+  }
+}

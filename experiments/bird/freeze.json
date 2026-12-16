@@ -1,0 +1,70 @@
+{
+  "sha256": "a7484c357b266ab9e3d3c000538985cb8af9648fc3f57f0e501e247ebcc455a7",
+  "runtime": {
+    "bench": "bird",
+    "model": "qwen/qwen3.6-35b-a3b",
+    "endpoint": "https://openrouter.ai/api/v1",
+    "settings": {
+      "temperature": 0,
+      "max_tokens": 2048,
+      "openrouter_reasoning": {
+        "effort": "low"
+      },
+      "openrouter_provider": {
+        "require_parameters": true,
+        "max_price": {
+          "prompt": 2,
+          "completion": 6
+        }
+      }
+    },
+    "sqlite": "3.53.1",
+    "packages": {
+      "pydantic-ai-slim": "2.81.0",
+      "quickjs": "1.19.4",
+      "openai": "3.69.1"
+    },
+    "source": {
+      "executor.py": "b99ced834ea215e909e08c9a269fd7eef7cfdf3ca4ec6fd33b71a29e5ff21d30",
+      "artifacts.py": "07c899a34f1c1c069d7193115ec25708974e19dd6dd841f0959bd3400d9adf6e",
+      "worker.py": "8bc8c2643877cf87078637755f7f0b6d71e79decaf47e474b5cc5cdf38e24611",
+      "benchmarks/__init__.py": "2af746f34f231fa03cbd17758e2cd73feefcd8637a5fa2322248cb964c3fa441",
+      "benchmarks/bird.py": "43d0ad383fde1762a2dc8033be2445d5844a0f87564eaad0e168319886f4ca1c"
+    },
+    "split": "7cea06dc0b6ebb2aa3febcd589a46ee175a112300e27579f61133faaaf4f2ec0"
+  },
+  "baseline": {
+    "prompt": "Translate the question and evidence into one SQLite query. Inspect the schema with describe_schema and use run_sql as needed. Submit the final SQL.",
+    "memory": "",
+    "skill": null,
+    "program": null,
+    "workflow": "standard"
+  },
+  "selected": {
+    "prompt": "Translate the question and evidence into one SQLite query. Inspect the schema with describe_schema and use run_sql as needed. Submit the final SQL.",
+    "memory": "",
+    "skill": null,
+    "program": null,
+    "workflow": "standard"
+  },
+  "round": 0,
+  "start": {
+    "solved": 8,
+    "tasks": 16,
+    "input": 177375,
+    "output": 29849,
+    "cost": 0.04794327599999998,
+    "seconds": 367.75950212287717,
+    "calls": 93
+  },
+  "end": {
+    "solved": 8,
+    "tasks": 16,
+    "input": 177375,
+    "output": 29849,
+    "cost": 0.04794327599999998,
+    "seconds": 367.75950212287717,
+    "calls": 93
+  },
+  "stop": "plateau"
+}

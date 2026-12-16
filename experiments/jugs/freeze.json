@@ -1,0 +1,74 @@
+{
+  "sha256": "6ff0a0986af1deb2dba662e0d442fe45ef9091be33eaa04748a81acd61992af6",
+  "runtime": {
+    "bench": "jugs",
+    "model": "qwen/qwen3.6-35b-a3b",
+    "endpoint": "https://openrouter.ai/api/v1",
+    "settings": {
+      "temperature": 0,
+      "max_tokens": 2048,
+      "openrouter_reasoning": {
+        "effort": "low"
+      },
+      "openrouter_provider": {
+        "require_parameters": true,
+        "max_price": {
+          "prompt": 2,
+          "completion": 6
+        }
+      }
+    },
+    "sqlite": "3.53.1",
+    "packages": {
+      "pydantic-ai-slim": "2.81.0",
+      "quickjs": "1.19.4",
+      "openai": "3.69.1"
+    },
+    "source": {
+      "executor.py": "b99ced834ea215e909e08c9a269fd7eef7cfdf3ca4ec6fd33b71a29e5ff21d30",
+      "artifacts.py": "07c899a34f1c1c069d7193115ec25708974e19dd6dd841f0959bd3400d9adf6e",
+      "worker.py": "8bc8c2643877cf87078637755f7f0b6d71e79decaf47e474b5cc5cdf38e24611",
+      "benchmarks/__init__.py": "2af746f34f231fa03cbd17758e2cd73feefcd8637a5fa2322248cb964c3fa441",
+      "benchmarks/jugs.py": "bc80badc04530dbc87039cf0a89e4be1802e5f4ae296159e9b9bc897773af884"
+    },
+    "split": "491225b8377479ab736ae954399cc8017cbcefa3c2328fc24fc87a8c471e1575"
+  },
+  "baseline": {
+    "prompt": "Solve the water measurement task. Use simulate to check a proposed sequence. Submit the complete move list from empty.",
+    "memory": "",
+    "skill": null,
+    "program": null,
+    "workflow": "standard"
+  },
+  "selected": {
+    "prompt": "Solve the water measurement task. Use simulate to check a proposed sequence. Submit the complete move list from empty.",
+    "memory": "",
+    "skill": null,
+    "program": {
+      "name": "solve_jugs",
+      "description": "Call first for any water-jug task. Parses capacities and target, runs BFS, returns the shortest move list (e.g. \"fill A\", \"pour A->B\") ending with the target litres in some jug. Submit the returned moves directly.",
+      "code": "const obj = typeof input === 'string' ? JSON.parse(input) : input;\nconst capArr = obj.jug_capacities;\nconst tgt = obj.target;\nconst labels = ['A','B','C'];\nconst start = capArr.map(()=>0);\nconst key = s => s.join(',');\nconst seen = new Set([key(start)]);\nlet q = [[start, []]];\nwhile (q.length) {\n  const [st, path] = q.shift();\n  if (st.includes(tgt)) return {moves: path, final: st};\n  for (let i=0;i<capArr.length;i++){\n    for (const act of ['fill','empty']){\n      const ns = st.slice();\n      ns[i] = act==='fill'?capArr[i]:0;\n      const k = key(ns);\n      if(!seen.has(k)){seen.add(k);q.push([ns, path.concat([act+' '+labels[i]])]);}\n    }\n    for (let j=0;j<capArr.length;j++){\n      if(i===j) continue;\n      const ns = st.slice();\n      const amt = Math.min(st[i], capArr[j]-st[j]);\n      if(amt<=0) continue;\n      ns[i]-=amt; ns[j]+=amt;\n      const k = key(ns);\n      if(!seen.has(k)){seen.add(k);q.push([ns, path.concat(['pour '+labels[i]+'->'+labels[j]])]);}\n    }\n  }\n}\nreturn {error:'no solution found', target: tgt, caps: capArr};"
+    },
+    "workflow": "standard"
+  },
+  "round": 1,
+  "start": {
+    "solved": 10,
+    "tasks": 20,
+    "input": 37655,
+    "output": 36458,
+    "cost": 0.037292208,
+    "seconds": 84.29978545906488,
+    "calls": 32
+  },
+  "end": {
+    "solved": 20,
+    "tasks": 20,
+    "input": 75931,
+    "output": 28832,
+    "cost": 0.035034792,
+    "seconds": 88.75387858320028,
+    "calls": 57
+  },
+  "stop": "solved development"
+}

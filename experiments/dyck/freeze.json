@@ -1,0 +1,74 @@
+{
+  "sha256": "a02b042c2aaa2bb8ebad6c8f38a5296067e5691e008be2960049ff256d977128",
+  "runtime": {
+    "bench": "dyck",
+    "model": "qwen/qwen3.6-35b-a3b",
+    "endpoint": "https://openrouter.ai/api/v1",
+    "settings": {
+      "temperature": 0,
+      "max_tokens": 2048,
+      "openrouter_reasoning": {
+        "effort": "low"
+      },
+      "openrouter_provider": {
+        "require_parameters": true,
+        "max_price": {
+          "prompt": 2,
+          "completion": 6
+        }
+      }
+    },
+    "sqlite": "3.53.1",
+    "packages": {
+      "pydantic-ai-slim": "2.81.0",
+      "quickjs": "1.19.4",
+      "openai": "3.69.1"
+    },
+    "source": {
+      "executor.py": "b99ced834ea215e909e08c9a269fd7eef7cfdf3ca4ec6fd33b71a29e5ff21d30",
+      "artifacts.py": "07c899a34f1c1c069d7193115ec25708974e19dd6dd841f0959bd3400d9adf6e",
+      "worker.py": "8bc8c2643877cf87078637755f7f0b6d71e79decaf47e474b5cc5cdf38e24611",
+      "benchmarks/__init__.py": "2af746f34f231fa03cbd17758e2cd73feefcd8637a5fa2322248cb964c3fa441",
+      "benchmarks/dyck.py": "01acd4c3a11040b192860588bd616bb4052f516d3b1f2f46ba440e9f51d1b078"
+    },
+    "split": "1a1f584487220309846c6d0c32f5e5bf6cb5480a83a0dbdcbaeb45032ba5436f"
+  },
+  "baseline": {
+    "prompt": "Track unmatched opening brackets in order. The counts tool can check quantities. Submit only the missing closing brackets separated by single spaces.",
+    "memory": "",
+    "skill": null,
+    "program": null,
+    "workflow": "standard"
+  },
+  "selected": {
+    "prompt": "The helper tool close_brackets has ALREADY run and its result appears at the start of this turn. Its \"answer\" field is the exact final answer: the missing closing brackets in order, separated by single spaces.\n\nDo NOT track brackets, do NOT reason step by step, do NOT count anything. Any such work wastes your output budget and fails.\n\nImmediately submit the helper's \"answer\" string verbatim as the value of \"closers\", with no other text.",
+    "memory": "",
+    "skill": null,
+    "program": {
+      "name": "close_brackets",
+      "description": "Automatically computes the missing closing brackets for the bracket-completion task. Runs before reasoning; no arguments needed. Returns the missing closing brackets in order, space-separated. Submit the returned answer string verbatim as the final answer with no other text.",
+      "code": "let src = '';\nif (typeof input === 'object' && input) {\n  src = input.prefix || input.task || input.question || '';\n  if (!src && typeof data === 'string') src = data;\n  if (!src) src = JSON.stringify(input);\n}\nif ((!src || !/[(){}\\[\\]<>]/.test(src)) && typeof data === 'string' && data.trim()) src = data;\nif (!src) src = String(input || '');\nconst idx = src.lastIndexOf('Input:');\nif (idx !== -1) src = src.slice(idx + 6);\nconst pairs = {'(' : ')', '[' : ']', '{' : '}', '<' : '>'};\nconst closers = new Set([')', ']', '}', '>']);\nconst stack = [];\nfor (const ch of src) {\n  if (ch in pairs) stack.push(pairs[ch]);\n  else if (closers.has(ch)) { if (stack.length && stack[stack.length - 1] === ch) stack.pop(); }\n}\nreturn {answer: stack.slice().reverse().join(' '), missing_count: stack.length};"
+    },
+    "workflow": "prefetch"
+  },
+  "round": 6,
+  "start": {
+    "solved": 0,
+    "tasks": 16,
+    "input": 7567,
+    "output": 32768,
+    "cost": 0.030399239999999998,
+    "seconds": 71.28841487376485,
+    "calls": 16
+  },
+  "end": {
+    "solved": 11,
+    "tasks": 16,
+    "input": 22261,
+    "output": 18682,
+    "cost": 0.01948512,
+    "seconds": 51.49443937256001,
+    "calls": 25
+  },
+  "stop": "round limit"
+}

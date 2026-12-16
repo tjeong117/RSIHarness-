@@ -1,0 +1,339 @@
+{
+  "snapshot_sha256": "a7484c357b266ab9e3d3c000538985cb8af9648fc3f57f0e501e247ebcc455a7",
+  "development": {
+    "wall": 301.2313124180073,
+    "cpu": 14.741724,
+    "calls": 401,
+    "unpriced": 0,
+    "input": 993615,
+    "output": 116104,
+    "cost": 0.33303116499999996,
+    "models": {
+      "qwen/qwen3.6-35b-a3b": {
+        "calls": 385,
+        "cost": 0.19916740799999982,
+        "input": 860443,
+        "output": 108258
+      },
+      "z-ai/glm-5.3": {
+        "calls": 16,
+        "cost": 0.13386375699999997,
+        "input": 133172,
+        "output": 7846
+      }
+    },
+    "outcomes": {
+      "41": "1110",
+      "30": "1000",
+      "35": "1011",
+      "28": "1101",
+      "304": "0110",
+      "302": "1111",
+      "320": "0000",
+      "303": "0000",
+      "352": "0001",
+      "336": "1010",
+      "345": "0101",
+      "335": "0101",
+      "489": "0000",
+      "495": "1011",
+      "498": "0000",
+      "487": "1110"
+    },
+    "rounds": [
+      {
+        "round": 1,
+        "parent": 0,
+        "edit": {
+          "kind": "memory",
+          "evidence": [
+            "335",
+            "345",
+            "352",
+            "320",
+            "303"
+          ],
+          "hypothesis": "Failures cluster into fixable habits: (1) submitting a rewritten query instead of the verified one (335 computed Marvel/163 then submitted a different two-row query); (2) treating \"unknown\" as NULL when the DB uses sentinels like -99, 0, or '-' lookup rows (345's avg 967.6 is implausible; 352's no-race count off); (3) counting rows instead of DISTINCT entities when asked \"how many majors\" (320); (4) omitting requested output columns (303). A memory teaching sentinel checks, DISTINCT counting, exact column matching, and submitting the verified query should convert several near-misses.",
+          "content": "# SQL task memory\n- **Submit the exact query you already ran and verified.** Never rewrite it at submit time; a \"cleaner\" variant can change row shape/values (e.g., one-row answer becomes two rows).\n- **Match requested output exactly**: one row per requested entity, every requested column in order, no extras. Re-read the \"give me ...\" list before submitting.\n- \"How many X\" for an attribute (majors, schools, characters) usually means COUNT(DISTINCT X), not row counts.\n- **Unknowns are often sentinels, not NULL**: -99, 0, or a lookup row like id=1 with text '-'. Before filtering \"known\" values, probe MIN/MAX and lookup tables; filter with `col > 0` / `col != '-'`, not just IS NOT NULL. Sanity-check numbers (avg weight 967 kg = bad filter).\n- **Budget**: describe_schema is large; avoid `SELECT *` on big tables (use LIMIT/aggregates). Stop exploring once verified.\n- Surprising all-zero sums: check whether the fact table links by a different key (category/name vs id); inspect a few raw rows first.",
+          "name": "MEMORY.md"
+        },
+        "gains": [
+          "304",
+          "345",
+          "335"
+        ],
+        "losses": [
+          "30",
+          "35",
+          "336",
+          "495"
+        ],
+        "accept": false,
+        "after": {
+          "solved": 7,
+          "tasks": 16,
+          "input": 247727,
+          "output": 32265,
+          "cost": 0.058354091999999996,
+          "seconds": 383.6588040391216,
+          "calls": 109
+        },
+        "glm": {
+          "calls": 5,
+          "cost": 0.043196479999999995,
+          "input": 44432,
+          "output": 2516
+        },
+        "review": null
+      },
+      {
+        "round": 2,
+        "parent": 0,
+        "edit": {
+          "kind": "workflow",
+          "evidence": [
+            "498",
+            "335",
+            "320",
+            "304",
+            "489"
+          ],
+          "hypothesis": "498 failed with OutputTokenLimitExceeded after spending its whole output budget echoing the huge describe_schema result, never producing SQL. Every task burns a call and output tokens on describe_schema first. Prefetching describe_schema at turn start removes that cost: it should convert 498 and frees output budget on all tasks for verification and correct final queries (335/320/304/489 were near-misses). No other behavior changes, so solved tasks are preserved.",
+          "content": "prefetch"
+        },
+        "gains": [
+          "304"
+        ],
+        "losses": [
+          "30",
+          "28"
+        ],
+        "accept": false,
+        "after": {
+          "solved": 7,
+          "tasks": 16,
+          "input": 195506,
+          "output": 21030,
+          "cost": 0.04193748,
+          "seconds": 277.88375699881,
+          "calls": 80
+        },
+        "glm": {
+          "calls": 9,
+          "cost": 0.07378817,
+          "input": 74671,
+          "output": 3733
+        },
+        "review": [
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "propose"
+          },
+          {
+            "tool": "propose"
+          },
+          {
+            "tool": "propose"
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "parent": 0,
+        "edit": {
+          "kind": "skill",
+          "evidence": [
+            "335",
+            "489",
+            "320",
+            "352",
+            "345"
+          ],
+          "hypothesis": "335 and 489 both computed correct verified results (Marvel by 163; 66.67/33.33) then submitted a rewritten query with the wrong shape — 335 submitted two count rows instead of the verified one-row difference, 489 submitted two rows where the question asks for both percents together. 320/352/345 are count/sentinel near-misses. A narrowly triggered skill on submit-verbatim, output shape, DISTINCT counting, and sentinel probing should convert these without touching solved tasks (unlike the earlier broad memory, which broke 30/35/336/495).",
+          "content": "Procedure for count/percent/unknown SQL questions:\n1. Build and RUN a candidate query; sanity-check the numbers (implausible values mean a bad filter).\n2. SUBMIT THE EXACT QUERY TEXT YOU LAST RAN AND VERIFIED. Never rewrite, reformat, or \"simplify\" at submit time — rewrites silently change row shape or values.\n3. Match the requested output shape by re-reading the question:\n   - \"which X ... and by how many\" → ONE row with the name and the difference.\n   - \"what percent A and what percent B\" asked in one sentence → usually ONE row with two percent columns, not two rows.\n   - \"how many X\" for an attribute → COUNT(DISTINCT x_id), not COUNT(*).\n4. Unknown/missing values are often sentinels, not NULL: lookup tables may hold id=1 with '-' or empty text, or numeric columns use -99/0. Probe (e.g. SELECT * FROM lookup LIMIT 5; MIN/MAX) and filter sentinels explicitly; IS NULL alone usually misses them.\n5. Before submitting, confirm every requested column appears, in order, with no extras.",
+          "name": "sql_answer_shape",
+          "description": "Apply when the question asks for counts, percentages, averages, or \"unknown\"/missing values in SQL tasks.",
+          "triggers": [
+            "how many",
+            "percent",
+            "average",
+            "unknown",
+            "no race",
+            "by how many"
+          ]
+        },
+        "gains": [
+          "352",
+          "345",
+          "335"
+        ],
+        "losses": [
+          "41",
+          "30",
+          "336",
+          "487"
+        ],
+        "accept": false,
+        "after": {
+          "solved": 7,
+          "tasks": 16,
+          "input": 239835,
+          "output": 25114,
+          "cost": 0.050932559999999995,
+          "seconds": 325.1737325011054,
+          "calls": 103
+        },
+        "glm": {
+          "calls": 2,
+          "cost": 0.016879107,
+          "input": 14069,
+          "output": 1597
+        },
+        "review": [
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "inspect_trace"
+          },
+          {
+            "tool": "propose"
+          }
+        ]
+      }
+    ]
+  },
+  "totals": {
+    "baseline": {
+      "solved": 49,
+      "tasks": 84,
+      "input": 1149943,
+      "output": 150964,
+      "cost": 0.27070908000000005,
+      "seconds": 1320.3592551229522,
+      "calls": 509,
+      "scores": [
+        17,
+        15,
+        17
+      ],
+      "accuracy": 0.5833333333333333,
+      "sd": 0.041239304942116126,
+      "failures": {
+        "different values": 11,
+        "distinct row count": 7,
+        "column count": 10,
+        "OutputTokenLimitExceeded": 4,
+        "invalid or timed out SQL": 3
+      },
+      "used": {
+        "run_sql": 83,
+        "submit": 80,
+        "describe_schema": 84
+      }
+    }
+  },
+  "test": {
+    "wall": 199.73090179101564,
+    "cpu": 53.737095000000004,
+    "calls": 509,
+    "unpriced": 0,
+    "input": 1149943,
+    "output": 150964,
+    "cost": 0.27070908
+  },
+  "paired": null,
+  "gains": 0,
+  "losses": 0,
+  "outcomes": {
+    "54": [
+      "111"
+    ],
+    "59": [
+      "000"
+    ],
+    "82": [
+      "000"
+    ],
+    "81": [
+      "000"
+    ],
+    "122": [
+      "111"
+    ],
+    "129": [
+      "110"
+    ],
+    "142": [
+      "100"
+    ],
+    "136": [
+      "111"
+    ],
+    "159": [
+      "111"
+    ],
+    "155": [
+      "011"
+    ],
+    "152": [
+      "111"
+    ],
+    "151": [
+      "111"
+    ],
+    "172": [
+      "111"
+    ],
+    "169": [
+      "011"
+    ],
+    "185": [
+      "101"
+    ],
+    "165": [
+      "000"
+    ],
+    "198": [
+      "111"
+    ],
+    "232": [
+      "100"
+    ],
+    "216": [
+      "000"
+    ],
+    "234": [
+      "000"
+    ],
+    "279": [
+      "000"
+    ],
+    "255": [
+      "111"
+    ],
+    "278": [
+      "011"
+    ],
+    "266": [
+      "000"
+    ],
+    "424": [
+      "111"
+    ],
+    "467": [
+      "101"
+    ],
+    "389": [
+      "101"
+    ],
+    "426": [
+      "111"
+    ]
+  }
+}
