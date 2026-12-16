@@ -8,7 +8,9 @@ Qwen executes tasks. GLM proposes changes to Qwen’s harness during development
 
 The original study compared a **human-written starting configuration** with the version selected by GLM experiments. The [follow-up comparison](docs/controls.md) adds **regular Qwen** with native tools and only the task format in its instructions. It also tests minimal tools and a general JavaScript tool. All configurations use the same executor and graders. The follow-up ran on the existing test cases with no further learning.
 
-In the follow-up, even when prompted to write JavaScript, Qwen solved 26/60 Jugs attempts and 10/72 Dyck attempts. Reusing GLM’s frozen tools and instructions yielded 52/60 and 60/72. Travel memory showed no reliable improvement. SQL retained the original human configuration. Each benchmark learned its own artifacts.
+In the follow-up, even when prompted to write JavaScript, Qwen solved 26/60 Jugs attempts and 10/72 Dyck attempts. Reusing GLM’s frozen tools and instructions yielded 52/60 and 60/72. Travel memory showed no reliable improvement. Each benchmark learned its own artifacts.
+
+In an [earlier SQL development pilot](docs/benchmarks.md#sql-development-pilots), GLM enabled schema inspection and read-only queries, raising Qwen from **0/100 to 44/100**. The human-designed harness solved **50/100**. In the main study, Qwen started with those tools and no GLM edit qualified for promotion.
 
 ## Follow one iteration
 

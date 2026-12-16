@@ -4,7 +4,7 @@
 
 This page covers the original frozen evaluation. The [follow-up on regular baselines](controls.md) reran the frozen configurations alongside simpler versions on the same local questions. The two sets of scores are reported separately.
 
-GLM improved Qwen on two of the four benchmark subsets. The largest gains came from generated algorithms. Revised memory tied on new travel conversations. SQL kept the original harness.
+GLM beat the human-designed baseline on two of the four frozen benchmark subsets. The largest gains came from generated algorithms. Revised memory tied on new travel conversations. SQL kept the human-designed harness after [earlier pilots](#sql-development-pilots) showed large gains over a bare starting point.
 
 **Baseline** means Qwen using the human-designed starting configuration. Qwen answered the questions in both arms. The frozen version uses the same Qwen model with the artifacts selected on development cases. The reviewer is absent during the test.
 
@@ -39,11 +39,19 @@ For example, in Dyck, round 4 scored 10/16 but lost one case that round 3 had so
 - **Jugs** went from 10/20 to 20/20. GLM wrote [a breadth-first search tool](../experiments/jugs/freeze.json). Its raw plans verified on 20/20 new puzzles. Qwen called the tool in 57/60 attempts and completed 56. All three losses were the same puzzle, `new00`, where Qwen skipped the helper and ran out of output tokens.
 - **Dyck** went from 0/16 to 11/16. A helper was available but rarely called. Automatic delivery exposed another fault. The helper counted braces in a serialized object. The corrected helper and a direct submission prompt each lost a previous success in isolation. GLM combined the exact edits in round six and gained seven without losing any. Its raw outputs passed all 24 longer test cases. Eleven end-to-end attempts exhausted the output budget.
 - **BFCL** moved from 5/12 to 8/12 with revised memory. A ticket skill lost an earlier success and was reverted. Frozen memory reduced budget-limit state mismatches from five to two, while ticket queue failures remained at nine in each arm. Its suggestion to act on a plausible booking match is unsafe outside the simulator. No real accounts or services were involved.
-- **BIRD** started at 8/16 with schema inspection and read-only SQL. Memory, schema prefetch and a targeted skill each scored 7/16. The last fixed three and broke four. Preserving the baseline avoided shipping a known regression. No independently improved SQL score is claimed.
+- **BIRD** started at 8/16 with schema inspection and read-only SQL. Memory, schema prefetch and a targeted skill each scored 7/16. The last fixed three and broke four. The runner retained the human-designed baseline.
 
 Engineering changes between development phases focused on the **reviewer**. GLM authored the candidate edits. The runner retained scored attempts and retried two failed GLM reviews, one each in SQL and Dyck. The changes gave GLM earlier access to answers in long traces, preview verdicts, prefetch on tool creation and the option to combine prior edits. [Study history](../experiments/study.json) records the prompt versions, costs and provider counts. Each benchmark’s selection was fixed before its local test. Each learned its own artifacts. The reusable component is the learning loop.
 
 A separate [uninterrupted replication](../experiments/dyck/replication.json) started with the final reviewer and an empty harness history. Across six automatic rounds the candidate scores were 1, 8, 10, 13, 12 and 7 out of 16 from an initial zero. The guard kept 10/16 because the 13/16 candidate dropped one success. It cost $0.219. This development-only check did not select the tested snapshot.
+
+## SQL development pilots
+
+On the same 100 development questions, Qwen solved **0/100** with only an answer submission channel. GLM enabled two existing tools for schema inspection and read-only queries. Qwen then solved **44/100**, a gain of 44 percentage points over the bare harness. The human-designed reference solved **50/100**. It used a different prompt and SQL validation retries. Each configuration ran once in this comparison.
+
+A separate pilot disabled both built-in database tools. A shorter prompt left the score at 0/30. GLM then wrote a schema lookup tool over SQLite’s `sqlite_master` table and Qwen solved **7/30**. These pilots used development questions and are excluded from the frozen evaluation scores and costs.
+
+In the [later comparison](controls.md#which-failures-mattered), Qwen had schema access from the start. It solved 10/84 attempts with schema inspection alone and 43/84 with read-only execution added under the same prompt. The human configuration and frozen selection were identical and shared a score of 47/84 across 28 questions repeated three times.
 
 ## Held-out execution costs
 
