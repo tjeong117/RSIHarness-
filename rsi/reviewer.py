@@ -6,6 +6,8 @@ from pathlib import Path
 from pydantic_ai import Agent, ModelRetry, ToolOutput, capture_run_messages
 from pydantic_ai.capabilities import PrepareTools
 from pydantic_ai.usage import UsageLimits
+from .benchmarks.bfcl import BFCL
+from .diagnostics import simulator_tool
 from .glm_tools import Proposal, development_tools
 from .ledger import SETTINGS, scope
 
@@ -13,16 +15,58 @@ INSTRUCTIONS = Path(__file__).with_name("glm.md").read_text()
 
 
 def card(row):
-    first = next((t for t in row["turns"] if t["error"]), row["turns"][-1])
+    turns = row["turns"]
+    index = next((i for i, t in enumerate(turns) if t["error"]), len(turns) - 1)
+    first = turns[index]
     return dict(
         correct=row["correct"],
         error=first["error"],
-        turn=row["turns"].index(first),
+        turn=index,
         calls=row["calls"],
         task=first["question"][: 650 if first["error"] else 230],
         submitted=str(first["answer"])[: 450 if first["error"] else 120],
         tools=[x["tool"] for x in first["trace"] if x["type"] == "tool-call"][:12],
     )
+
+
+def regressions(batches, lesson):
+    """Compare the same turn in both runs, even when the rejected one ended early."""
+
+    def context(row, index):
+        turns = row["turns"]
+        if index >= len(turns):
+            return None
+        previous = turns[index - 1]["trace"] if index else []
+        return dict(
+            previous_result=next(
+                (
+                    e["value"][:240]
+                    for e in reversed(previous)
+                    if e["type"] == "tool-return"
+                ),
+                None,
+            ),
+            calls=[
+                [e["tool"], e["value"][:220]]
+                for e in turns[index]["trace"]
+                if e["type"] == "tool-call"
+            ][:6],
+        )
+
+    pairs = {}
+    for key in lesson["losses"][:3]:
+        lost = batches[lesson["round"]][key]
+        failed = card(lost)
+        index = failed["turn"]
+        pairs[key] = dict(
+            round=lesson["round"],
+            turn=index,
+            error=failed["error"],
+            task=failed["task"],
+            passing=context(batches[lesson["parent"]][key], index),
+            failing=context(lost, index),
+        )
+    return pairs
 
 
 async def review(model, tag, harness, worlds, batches, incumbent, lessons, events):
@@ -38,7 +82,8 @@ async def review(model, tag, harness, worlds, batches, incumbent, lessons, event
     )
 
     inspect_trace, try_tool = development_tools(worlds, batches, incumbent, events)
-    output = next(iter(worlds.values())).output
+    first = next(iter(worlds.values()))
+    output = first.output
     packet = dict(
         harness=harness.model_dump(),
         public_input_example=next(iter(examples.values())),
@@ -66,6 +111,13 @@ async def review(model, tag, harness, worlds, batches, incumbent, lessons, event
             if lesson["edit"]["kind"] == "tool"
         },
     )
+    if lessons and lessons[-1]["losses"]:
+        packet["last_regressions"] = regressions(batches, lessons[-1])
+    tools = [inspect_trace, try_tool]
+    if isinstance(first, BFCL):
+        tools.append(
+            simulator_tool(worlds, batches[incumbent], packet["outcomes"], events)
+        )
     if harness.program and harness.workflow == "prefetch":
         # A helper can be right when invoked with data but wrong at turn start.
         packet["automatic_previews"] = {
@@ -77,7 +129,7 @@ async def review(model, tag, harness, worlds, batches, incumbent, lessons, event
 
     agent = Agent(
         model,
-        tools=[inspect_trace, try_tool],
+        tools=tools,
         output_type=ToolOutput(Proposal, name="propose"),
         instructions=INSTRUCTIONS,
         capabilities=[PrepareTools(reserve)],

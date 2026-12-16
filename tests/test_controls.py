@@ -6,12 +6,13 @@ from statistics import stdev
 from types import SimpleNamespace
 import unittest
 
-from experiments import controls, guided
+from experiments import controls, guided, travel
 from experiments.score import difference, usage
+from rsi.__main__ import seal
 from rsi.artifacts import Harness
 from rsi.benchmarks import ROOT
 from rsi.ledger import QWEN
-from rsi.loop import read
+from rsi.loop import compare, read
 
 
 class ControlTest(unittest.TestCase):
@@ -30,8 +31,9 @@ class ControlTest(unittest.TestCase):
             dict(calls=2, unpriced=1, reserved=0.05, cost=0.001, input=21, output=8),
         )
 
-    def check_row(self, name, value):
-        cases = read(ROOT / "experiments" / name / "split.json")["test"]
+    def check_row(self, name, value, cases=None):
+        if cases is None:
+            cases = read(ROOT / "experiments" / name / "split.json")["test"]
         bits = value["outcomes"]
         self.assertEqual(bits.keys(), cases.keys())
         scores = [sum(map(int, col)) for col in zip(*bits.values(), strict=True)]
@@ -44,6 +46,63 @@ class ControlTest(unittest.TestCase):
         self.assertEqual(sum(value["errors"].values()), value["tasks"] - sum(scores))
         for tool, count in value["used_on_pass"].items():
             self.assertLessEqual(count, min(value["solved"], value["used"][tool]))
+
+    def test_travel_reviewers(self):
+        record = read(travel.PACKAGE / "review.json")
+        split, arms, aliases = travel.configurations(record)
+        plan = record["plan"]
+        baseline = plan["reviewers"]["current"]["outcomes"]
+        rejected = set()
+        for name, run in plan["reviewers"].items():
+            bits = run["outcomes"]
+            self.assertEqual(bits.keys(), split["dev"].keys())
+            self.assertTrue(all(v[0] == baseline[k][0] for k, v in bits.items()))
+
+            def batch(i):
+                return {k: {"correct": v[i] == "1"} for k, v in bits.items()}
+
+            parent = 0
+            for step in run["steps"]:
+                self.assertEqual(step["parent"], parent)
+                trial = batch(step["round"])
+                self.assertEqual(
+                    sum(t["correct"] for t in trial.values()), step["solved"]
+                )
+                for key, value in compare(batch(parent), trial).items():
+                    self.assertEqual(step[key], value)
+                if step["accept"]:
+                    parent = step["round"]
+                else:
+                    rejected.add(step["measured_as"])
+            self.assertEqual(run["round"], parent)
+            if not parent:
+                self.assertEqual(aliases[name], "human")
+        self.assertEqual(rejected, plan["rejected"].keys())
+        self.assertEqual(len(arms), len({a.model_dump_json() for a in arms.values()}))
+
+    def test_fresh_travel_scores(self):
+        record = read(travel.PACKAGE / "review.json")
+        split, arms, aliases = travel.configurations(record)
+        plan, test = record["plan"], record["test"]
+        # The initial plan had an empty subtotal. No evaluated inputs changed.
+        self.assertEqual(
+            seal(dict(plan, baseline_usage=record["initial_subtotal"])), test["plan"]
+        )
+        self.assertGreater(plan["baseline_usage"]["calls"], 0)
+        cases = dict.fromkeys(plan["cases"])
+        self.assertEqual(len(cases), 8)
+        self.assertFalse(cases.keys() & (split["dev"].keys() | split["test"].keys()))
+        self.assertEqual(aliases, test["aliases"])
+        self.assertEqual(arms.keys(), test["results"].keys())
+        for row in test["results"].values():
+            self.check_row("bfcl", row, cases)
+        for key, total in test["total"].items():
+            self.assertAlmostEqual(
+                sum(row[key] for row in test["results"].values()), total
+            )
+        charges = [r["additional_usage"] for r in plan["reviewers"].values()]
+        charges.extend([plan["timeout_check"]["total"], test["total"]])
+        self.assertLessEqual(sum(c["cost"] + c["reserved"] for c in charges), 4)
 
     def test_guided_comparison(self):
         guided_data = read(ROOT / "experiments/guided.json")

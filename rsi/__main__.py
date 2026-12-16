@@ -99,6 +99,7 @@ async def run(action, bench, out, budget, rounds, cases=None):
                                 f: hashlib.sha256((SOURCE / f).read_bytes()).hexdigest()
                                 for f in [
                                     "reviewer.py",
+                                    "diagnostics.py",
                                     "glm_tools.py",
                                     "glm.md",
                                     "loop.py",

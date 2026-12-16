@@ -1,5 +1,6 @@
 """Use the pinned synthetic APIs and data. No inference calls."""
 
+import ast
 import sqlite3
 import unittest
 from pathlib import Path
@@ -12,6 +13,7 @@ from pydantic_ai.models.function import FunctionModel
 from rsi.artifacts import Harness
 from rsi.benchmarks import ROOT, bfcl, bird, dyck, jugs
 from rsi.benchmarks.heldout import fresh_cases
+from rsi.diagnostics import SimCall, replay, simulator_tool
 from rsi.__main__ import BENCHES, run
 from rsi.loop import read, save
 
@@ -67,6 +69,44 @@ class PrivateReplayTest(unittest.IsolatedAsyncioTestCase):
 
 
 class DataTest(unittest.TestCase):
+    def test_simulator_replay_rebuilds_prefix_without_changing_scores(self):
+        # Build a development fixture from the pinned API calls, then damage one field.
+        key = "multi_turn_base_152"
+        world = bfcl.BFCL(key)
+        turns = []
+        for commands in world.expected:
+            calls = []
+            for command in commands:
+                expr = ast.parse(command, mode="eval").body
+                kwargs = {k.arg: ast.literal_eval(k.value) for k in expr.keywords}
+                calls.append(SimCall(tool=expr.func.id, args=kwargs))
+            turns.append(
+                dict(
+                    error="",
+                    trace=[
+                        dict(type="tool-call", tool=c.tool, value=json.dumps(c.args))
+                        for c in calls
+                    ],
+                )
+            )
+        self.assertEqual(replay(world, turns, 2), {"verdict": "pass"})
+        args = dict(calls[-1].args, description="deliberately different")
+        turns[2]["trace"][-1]["value"] = json.dumps(args)
+        turns[2]["error"] = "state mismatch: ticket_queue"
+        cards = {key: dict(error=turns[2]["error"], turn=2)}
+        events = []
+        tool = simulator_tool({key: world}, {key: {"turns": turns}}, cards, events)
+        diagnosis = cards[key]["replay"]
+        self.assertTrue(any(f.endswith(".description") for f in diagnosis["fields"]))
+        self.assertEqual(tool(key, 2, calls)["verdict"], "pass")
+        self.assertEqual(tool(key, 2, [])["verdict"], "empty turn")
+        self.assertIn("error", tool("held_out", 2, []))
+        self.assertIn("error", tool(key, -1, []))
+        self.assertIn("error", tool(key, 2, [SimCall(tool="grade", args={})]))
+        self.assertEqual(world.responses, [])
+        self.assertEqual(replay(world, turns, 2), diagnosis)
+        self.assertEqual(events[0], dict(replay=key, turn=2, verdict="pass"))
+
     def test_frozen_helpers_without_qwen(self):
         """Separate algorithm quality from whether Qwen uses and submits its result."""
         for bench in ("jugs", "dyck"):

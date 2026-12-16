@@ -1,0 +1,1031 @@
+{
+  "sha256": "62057ec7d09ada6138d596b16244355c6dc53ec761e72824d4936acdc04a5770",
+  "plan": {
+    "original": "69bf7e80ea09b1a31fd45c691f3869927429b6c48b48f44f5888530c9ba42fe7",
+    "cases": [
+      "multi_turn_base_156",
+      "multi_turn_base_168",
+      "multi_turn_base_177",
+      "multi_turn_base_179",
+      "multi_turn_base_180",
+      "multi_turn_base_192",
+      "multi_turn_base_193",
+      "multi_turn_base_194"
+    ],
+    "executor": "qwen/qwen3.6-35b-a3b",
+    "reviewer": "z-ai/glm-5.3",
+    "max_rounds": 4,
+    "reviewers": {
+      "current": {
+        "selected": {
+          "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+          "memory": "Key procedures:\n- Before any state-changing travel/ticket/message action, authenticate with the user's access token (authenticate_travel / ticket_login / message_login) or check login status, then proceed.\n- Canceling a flight: call get_booking_history, find the matching booking ID yourself, then cancel_booking(booking_id). Never ask the user for the ID.\n- Tickets are NOT bookings. To cancel/close a ticket: get_user_tickets/get_ticket to find its ID, then resolve_ticket (add close_ticket too if user wants it closed). Never use cancel_booking for tickets.\n- Create a ticket exactly once. If details are wrong, use edit_ticket on the existing ticket; do not call create_ticket again.\n- Registering a credit card: authenticate first, then pass access_token, card_number, expiration_date, cardholder_name, card_verification_number exactly as given.\n- If a booking request says personal details should be integrated, call verify_traveler_information after booking.\n- After tool calls, verify the returned state (e.g., get_booking_history, get_ticket) before reporting success.",
+          "skill": null,
+          "program": null,
+          "workflow": "standard"
+        },
+        "source": {
+          "reviewer.py": "4e040ff6c203721e9f347d12104399a493a5df75c4531fa42f0cd26a90ae6d74",
+          "glm_tools.py": "dbf3426cb939bba40ed0c011da51a5ebf5e5b9326d4868851d23ac9c7f405793",
+          "glm.md": "a034fa44696f3c2cef6b378192def721a1946eb320f7ca4993389d7f6dea45b6",
+          "loop.py": "6bb88b0b4df93f9c7d877fe54720615497f0c0f900f6749d8f88229a1dc90282"
+        },
+        "round": 1,
+        "concurrency": 8,
+        "stop": "review failed: UnexpectedModelBehavior",
+        "outcomes": {
+          "multi_turn_base_197": "00",
+          "multi_turn_base_172": "11",
+          "multi_turn_base_166": "11",
+          "multi_turn_base_152": "00",
+          "multi_turn_base_173": "00",
+          "multi_turn_base_190": "01",
+          "multi_turn_base_196": "00",
+          "multi_turn_base_165": "11",
+          "multi_turn_base_155": "01",
+          "multi_turn_base_164": "11",
+          "multi_turn_base_158": "11",
+          "multi_turn_base_153": "11"
+        },
+        "steps": [
+          {
+            "round": 1,
+            "parent": 0,
+            "kind": "memory",
+            "hypothesis": "Failures show systematic procedure gaps: no authentication before state changes (197 card not linked), asking user instead of looking up booking ID from history (152), using cancel_booking on tickets (173), duplicate create_ticket calls (190), and resolving without closing a ticket (196). A memory with correct procedures for auth, cancellation lookup, ticket lifecycle should fix several without touching the six passes.",
+            "solved": 8,
+            "gains": [
+              "multi_turn_base_190",
+              "multi_turn_base_155"
+            ],
+            "losses": [],
+            "accept": true,
+            "tools": {
+              "inspect_trace": 6,
+              "propose": 1
+            }
+          }
+        ],
+        "additional_usage": {
+          "calls": 247,
+          "unpriced": 0,
+          "reserved": 0,
+          "cost": 0.21768110820000003,
+          "input": 1244215,
+          "output": 65509,
+          "glm_cost": 0.0279752132,
+          "wall": 345.33709291601554,
+          "cpu": 2.857986
+        }
+      },
+      "prompt": {
+        "selected": {
+          "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+          "memory": "",
+          "skill": null,
+          "program": null,
+          "workflow": "standard"
+        },
+        "source": {
+          "reviewer.py": "4e040ff6c203721e9f347d12104399a493a5df75c4531fa42f0cd26a90ae6d74",
+          "glm_tools.py": "dbf3426cb939bba40ed0c011da51a5ebf5e5b9326d4868851d23ac9c7f405793",
+          "glm.md": "902c01cfca75488a27562d2dca7a78dae25ddf35464f6c2c7e055ee471102989",
+          "loop.py": "6bb88b0b4df93f9c7d877fe54720615497f0c0f900f6749d8f88229a1dc90282"
+        },
+        "round": 0,
+        "concurrency": 4,
+        "stop": "Round 1 already tested the exact memory covering all remaining failure modes (authenticate before token ops, history matching before cancel, single create_ticket, resolve+close). It gained 152/155 but lost 165 and was rejected. No new evidence distinguishes why 165 regressed, and the remaining failures (197, 190, 196) are the same patterns already covered by that rejected edit. Re-proposing it unchanged would repeat a rejection; without inspecting the 165 regression cause there is no safe headroom.",
+        "outcomes": {
+          "multi_turn_base_197": "00",
+          "multi_turn_base_172": "11",
+          "multi_turn_base_166": "11",
+          "multi_turn_base_152": "01",
+          "multi_turn_base_173": "00",
+          "multi_turn_base_190": "00",
+          "multi_turn_base_196": "00",
+          "multi_turn_base_165": "10",
+          "multi_turn_base_155": "01",
+          "multi_turn_base_164": "11",
+          "multi_turn_base_158": "11",
+          "multi_turn_base_153": "11"
+        },
+        "steps": [
+          {
+            "round": 1,
+            "parent": 0,
+            "kind": "memory",
+            "hypothesis": "Failures share fixable procedural gaps: missing authenticate_travel before token-based card/insurance ops (197), not matching a booking in history before cancelling (152), duplicate create_ticket calls (190), and not closing after resolving (196). Always-on procedural memory should fix these without touching successes, which already follow correct flows.",
+            "solved": 7,
+            "gains": [
+              "multi_turn_base_152",
+              "multi_turn_base_155"
+            ],
+            "losses": [
+              "multi_turn_base_165"
+            ],
+            "accept": false,
+            "tools": {
+              "inspect_trace": 4,
+              "propose": 1
+            },
+            "measured_as": "prompt_r1"
+          }
+        ],
+        "additional_usage": {
+          "calls": 129,
+          "unpriced": 1,
+          "reserved": 0.06777,
+          "cost": 0.12315373499999997,
+          "input": 650059,
+          "output": 30436,
+          "glm_cost": 0.026482053000000002,
+          "wall": 290.6274058748968,
+          "cpu": 1.405499
+        },
+        "shared_prefix": "current:0"
+      },
+      "diagnostics": {
+        "selected": {
+          "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+          "memory": "",
+          "skill": null,
+          "program": null,
+          "workflow": "standard"
+        },
+        "source": {
+          "reviewer.py": "4d891accbc3275e325ead300792132ef77e79dbf3cbc4ade4f7326fee72af237",
+          "diagnostics.py": "a74e2527af21d5cfa1f970e1f73db3a231094edc4d5443fc833bb049baee7e70",
+          "glm_tools.py": "dbf3426cb939bba40ed0c011da51a5ebf5e5b9326d4868851d23ac9c7f405793",
+          "glm.md": "902c01cfca75488a27562d2dca7a78dae25ddf35464f6c2c7e055ee471102989",
+          "loop.py": "6bb88b0b4df93f9c7d877fe54720615497f0c0f900f6749d8f88229a1dc90282"
+        },
+        "round": 0,
+        "concurrency": 4,
+        "stop": "Round-2 memory gained 197/152/190 but lost 165; its turn-4 trace is identical to the passing baseline, so the regression stems from an earlier turn in that task, and I cannot identify a rule that fixes 173/196/155 without risking the 8 solved tasks. Remaining failures (173 ticket-cancel routing, 196 missing response, 155 missing response) are distinct single-instance patterns with no reliable transferable fix, and further edits risk the accepted gains.",
+        "outcomes": {
+          "multi_turn_base_197": "001",
+          "multi_turn_base_172": "111",
+          "multi_turn_base_166": "111",
+          "multi_turn_base_152": "011",
+          "multi_turn_base_173": "000",
+          "multi_turn_base_190": "011",
+          "multi_turn_base_196": "000",
+          "multi_turn_base_165": "100",
+          "multi_turn_base_155": "000",
+          "multi_turn_base_164": "111",
+          "multi_turn_base_158": "111",
+          "multi_turn_base_153": "111"
+        },
+        "steps": [
+          {
+            "round": 1,
+            "parent": 0,
+            "kind": "memory",
+            "hypothesis": "Failures stem from wrong action choice, not missing tools: cancel requests were stalled or misrouted (cancel_booking used for a ticket; agent asked for an ID instead of canceling the sole date-matching booking), and a ticket was duplicated after an edit error. Concise always-on rules on cancellation routing and single-shot ticket creation should fix these while preserving the successful cancel_booking and support flows.",
+            "solved": 7,
+            "gains": [
+              "multi_turn_base_152",
+              "multi_turn_base_190"
+            ],
+            "losses": [
+              "multi_turn_base_165"
+            ],
+            "accept": false,
+            "tools": {
+              "inspect_trace": 6,
+              "propose": 1
+            },
+            "measured_as": "diagnostics_r1"
+          },
+          {
+            "round": 2,
+            "parent": 0,
+            "kind": "memory",
+            "hypothesis": "Round-1 memory gained 152 and 190 but lost 165, likely because the broad \"verify after every state-changing call / include key IDs\" rule pushed the agent into extra actions on the contact_customer_support task. Keeping only the three narrow rules (cancel routing, cancel sole date-matching booking, single-shot ticket creation) should gain 152, 173, 190 without touching 165.",
+            "solved": 8,
+            "gains": [
+              "multi_turn_base_197",
+              "multi_turn_base_152",
+              "multi_turn_base_190"
+            ],
+            "losses": [
+              "multi_turn_base_165"
+            ],
+            "accept": false,
+            "tools": {
+              "inspect_trace": 3,
+              "propose": 2
+            },
+            "measured_as": "diagnostics_r2"
+          }
+        ],
+        "additional_usage": {
+          "calls": 241,
+          "unpriced": 0,
+          "reserved": 0,
+          "cost": 0.24521771299999995,
+          "input": 1222233,
+          "output": 63675,
+          "glm_cost": 0.04648336199999999,
+          "wall": 368.10018824995495,
+          "cpu": 2.595568
+        },
+        "shared_prefix": "current:0"
+      },
+      "paired": {
+        "selected": {
+          "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+          "memory": "",
+          "skill": null,
+          "program": null,
+          "workflow": "standard"
+        },
+        "source": {
+          "reviewer.py": "7bb251ac150ab4b29f37177a44b978dee90b87cb5dc1065ef050595848db574a",
+          "diagnostics.py": "a74e2527af21d5cfa1f970e1f73db3a231094edc4d5443fc833bb049baee7e70",
+          "glm_tools.py": "dbf3426cb939bba40ed0c011da51a5ebf5e5b9326d4868851d23ac9c7f405793",
+          "glm.md": "902c01cfca75488a27562d2dca7a78dae25ddf35464f6c2c7e055ee471102989",
+          "loop.py": "6bb88b0b4df93f9c7d877fe54720615497f0c0f900f6749d8f88229a1dc90282"
+        },
+        "round": 0,
+        "concurrency": 4,
+        "stop": "plateau",
+        "outcomes": {
+          "multi_turn_base_197": "0010",
+          "multi_turn_base_172": "1111",
+          "multi_turn_base_166": "1111",
+          "multi_turn_base_152": "0111",
+          "multi_turn_base_173": "0000",
+          "multi_turn_base_190": "0110",
+          "multi_turn_base_196": "0000",
+          "multi_turn_base_165": "1000",
+          "multi_turn_base_155": "0000",
+          "multi_turn_base_164": "1111",
+          "multi_turn_base_158": "1111",
+          "multi_turn_base_153": "1111"
+        },
+        "steps": [
+          {
+            "round": 3,
+            "parent": 0,
+            "kind": "memory",
+            "hypothesis": "Round-2 memory gained 197/152/190 but lost 165, where the agent burned the call budget on get_all_credit_cards/list_all_airports and retried book_flight with guessed origin airports instead of using the get_nearest_airport_by_city result. Keeping the round-2 rules and adding a narrow rule to use that tool's returned airport code directly (no extra lookups, no guessed retries) should preserve the three gains and restore 165.",
+            "solved": 6,
+            "gains": [
+              "multi_turn_base_152"
+            ],
+            "losses": [
+              "multi_turn_base_165"
+            ],
+            "accept": false,
+            "tools": {
+              "propose": 1
+            },
+            "measured_as": "paired_r3"
+          }
+        ],
+        "additional_usage": {
+          "calls": 117,
+          "unpriced": 0,
+          "reserved": 0,
+          "cost": 0.094664575,
+          "input": 593452,
+          "output": 30261,
+          "glm_cost": 0.002205007,
+          "wall": 41.71658737503458,
+          "cpu": 1.158378
+        },
+        "shared_prefix": "diagnostics:0-2"
+      }
+    },
+    "rejected": {
+      "prompt_r1": {
+        "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+        "memory": "# Memory\n\n## Travel API procedures\n- Before any token-based action (register_credit_card, purchase_insurance, book_flight), call authenticate_travel with the user's access token first and use the token it returns; check travel_get_login_status if unsure.\n- To cancel a booking: call get_booking_history and match entries by route, date, and class (read every field carefully); then cancel_booking with the matching booking_id. Do not ask the user for the ID if a matching entry exists.\n- Create a ticket exactly once per request. After create_ticket, verify with get_ticket; make changes only via edit_ticket. Never call create_ticket twice.\n- If the user asks to bring a ticket to closure/resolve conclusively, call resolve_ticket and then close_ticket on that ticket id.\n- After each tool call, confirm the returned status before replying; report the key IDs (booking/transaction/ticket/insurance) in the final answer.",
+        "skill": null,
+        "program": null,
+        "workflow": "standard"
+      },
+      "diagnostics_r1": {
+        "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+        "memory": "# Lessons\n- Cancellation routing: support tickets are cancelled with close_ticket (ticket_id); flight/booking reservations with cancel_booking (booking_id). Never use cancel_booking on a ticket.\n- If the user asks to cancel a flight and booking history contains exactly one booking matching the mentioned date, cancel that booking even if route/city details differ from the user's description. Do not ask for a booking ID.\n- When creating a ticket, pass every field (title, description, priority) in a single create_ticket call. If a tool call errors, fix the arguments; never retry in a way that duplicates records (extra tickets change ticket_counter).\n- After any state-changing call, verify with the matching get/list tool before replying, and include key IDs and statuses in the final answer.",
+        "skill": null,
+        "program": null,
+        "workflow": "standard"
+      },
+      "diagnostics_r2": {
+        "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+        "memory": "# Lessons\n- Cancel routing: a support ticket is cancelled with close_ticket(ticket_id); a flight/booking reservation with cancel_booking(booking_id). Never use cancel_booking on a ticket. Only cancel when the user explicitly asks to cancel.\n- If the user asks to cancel a flight and booking history has exactly one booking matching the mentioned date, cancel that booking_id directly. Do not ask the user for a booking ID.\n- Create a ticket with one create_ticket call containing title, description and priority together. If the call errors, fix the arguments of the same action; do not create a second ticket or duplicate records.",
+        "skill": null,
+        "program": null,
+        "workflow": "standard"
+      },
+      "paired_r3": {
+        "prompt": "Use the supplied simulated APIs to fulfill each user request. Preserve state across turns, check tool results and reply briefly after completing the requested actions.",
+        "memory": "# Lessons\n- Cancel routing: a support ticket is cancelled with close_ticket(ticket_id); a flight/booking reservation with cancel_booking(booking_id). Never use cancel_booking on a ticket. Only cancel when the user explicitly asks to cancel.\n- If the user asks to cancel a flight and booking history has exactly one booking matching the mentioned date, cancel that booking_id directly. Do not ask the user for a booking ID.\n- Create a ticket with one create_ticket call containing title, description and priority together. If the call errors, fix the arguments of the same action; do not create a second ticket or duplicate records.\n- When a task mentions the nearest airport of a city, call get_nearest_airport_by_city once and use the returned airport code directly in the flight booking. Do not call list_all_airports or get_all_credit_cards for this, and never retry book_flight with different guessed airports — that wastes the call budget.",
+        "skill": null,
+        "program": null,
+        "workflow": "standard"
+      }
+    },
+    "baseline_usage": {
+      "calls": 118,
+      "unpriced": 0,
+      "reserved": 0,
+      "cost": 0.091794678,
+      "input": 577351,
+      "output": 28858
+    },
+    "timeout_check": {
+      "case": "multi_turn_base_165",
+      "arms": {
+        "human": {
+          "solved": 1,
+          "tasks": 3,
+          "input": 162072,
+          "output": 11438,
+          "cost": 0.028692675,
+          "seconds": 54.74761812505312,
+          "calls": 31,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            1,
+            0,
+            0
+          ],
+          "accuracy": 0.3333333333333333,
+          "sd": 0.5773502691896257,
+          "outcomes": {
+            "multi_turn_base_165": "100"
+          },
+          "errors": {
+            "OutputTokenLimitExceeded": 1,
+            "state mismatch": 1
+          },
+          "used": {
+            "book_flight": 2,
+            "contact_customer_support": 1,
+            "get_all_credit_cards": 1,
+            "get_nearest_airport_by_city": 3,
+            "list_all_airports": 1,
+            "retrieve_invoice": 2,
+            "set_budget_limit": 2,
+            "verify_traveler_information": 3
+          },
+          "used_on_pass": {
+            "book_flight": 1,
+            "contact_customer_support": 1,
+            "get_nearest_airport_by_city": 1,
+            "retrieve_invoice": 1,
+            "set_budget_limit": 1,
+            "verify_traveler_information": 1
+          }
+        },
+        "candidate": {
+          "solved": 0,
+          "tasks": 3,
+          "input": 183843,
+          "output": 11214,
+          "cost": 0.03444114899999999,
+          "seconds": 133.06131095800083,
+          "calls": 33,
+          "unpriced": 0,
+          "reserved": 0,
+          "scores": [
+            0,
+            0,
+            0
+          ],
+          "accuracy": 0.0,
+          "sd": 0.0,
+          "outcomes": {
+            "multi_turn_base_165": "000"
+          },
+          "errors": {
+            "UsageLimitExceeded": 3
+          },
+          "used": {
+            "book_flight": 3,
+            "get_all_credit_cards": 2,
+            "get_nearest_airport_by_city": 3,
+            "list_all_airports": 3,
+            "set_budget_limit": 3,
+            "verify_traveler_information": 3
+          },
+          "used_on_pass": {}
+        }
+      },
+      "total": {
+        "calls": 64,
+        "unpriced": 0,
+        "reserved": 0,
+        "cost": 0.063133824,
+        "input": 345915,
+        "output": 22652
+      },
+      "wall": 187.8615607919637,
+      "cpu": 0.781262
+    }
+  },
+  "initial_subtotal": {
+    "calls": 0,
+    "unpriced": 0,
+    "reserved": 0,
+    "cost": 0,
+    "input": 0,
+    "output": 0
+  },
+  "test": {
+    "plan": "4471494b4a2413a019627f3a5bc7238a0ea8e5746ba0b14ba8d6e5ad4d2c6eeb",
+    "results": {
+      "regular": {
+        "solved": 18,
+        "tasks": 24,
+        "input": 1243213,
+        "output": 70995,
+        "cost": 0.20425625699999986,
+        "seconds": 362.11155562638305,
+        "calls": 254,
+        "unpriced": 0,
+        "reserved": 0,
+        "scores": [
+          6,
+          6,
+          6
+        ],
+        "accuracy": 0.75,
+        "sd": 0.0,
+        "outcomes": {
+          "multi_turn_base_156": "111",
+          "multi_turn_base_168": "000",
+          "multi_turn_base_177": "111",
+          "multi_turn_base_179": "111",
+          "multi_turn_base_180": "000",
+          "multi_turn_base_192": "111",
+          "multi_turn_base_193": "111",
+          "multi_turn_base_194": "111"
+        },
+        "errors": {
+          "missing response": 3,
+          "state mismatch": 3
+        },
+        "used": {
+          "authenticate_travel": 3,
+          "book_flight": 24,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 3,
+          "contact_customer_support": 15,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 2,
+          "get_flight_cost": 13,
+          "get_nearest_airport_by_city": 13,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 21,
+          "send_message": 3,
+          "set_budget_limit": 6,
+          "ticket_login": 6
+        },
+        "used_on_pass": {
+          "authenticate_travel": 3,
+          "book_flight": 18,
+          "cancel_booking": 6,
+          "contact_customer_support": 9,
+          "create_ticket": 6,
+          "edit_ticket": 3,
+          "get_flight_cost": 10,
+          "get_nearest_airport_by_city": 12,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 15,
+          "set_budget_limit": 3,
+          "ticket_login": 3
+        }
+      },
+      "human": {
+        "solved": 21,
+        "tasks": 24,
+        "input": 1273268,
+        "output": 65872,
+        "cost": 0.20255388599999996,
+        "seconds": 348.92734441300854,
+        "calls": 260,
+        "unpriced": 0,
+        "reserved": 0,
+        "scores": [
+          7,
+          7,
+          7
+        ],
+        "accuracy": 0.875,
+        "sd": 0.0,
+        "outcomes": {
+          "multi_turn_base_156": "111",
+          "multi_turn_base_168": "000",
+          "multi_turn_base_177": "111",
+          "multi_turn_base_179": "111",
+          "multi_turn_base_180": "111",
+          "multi_turn_base_192": "111",
+          "multi_turn_base_193": "111",
+          "multi_turn_base_194": "111"
+        },
+        "errors": {
+          "missing response": 3
+        },
+        "used": {
+          "authenticate_travel": 3,
+          "book_flight": 24,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 6,
+          "contact_customer_support": 15,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 2,
+          "get_flight_cost": 14,
+          "get_nearest_airport_by_city": 11,
+          "get_user_id": 1,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 21,
+          "send_message": 3,
+          "set_budget_limit": 6,
+          "ticket_login": 6
+        },
+        "used_on_pass": {
+          "authenticate_travel": 3,
+          "book_flight": 21,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 3,
+          "contact_customer_support": 12,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 2,
+          "get_flight_cost": 14,
+          "get_nearest_airport_by_city": 11,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 18,
+          "set_budget_limit": 6,
+          "ticket_login": 6
+        }
+      },
+      "frozen": {
+        "solved": 20,
+        "tasks": 24,
+        "input": 1339337,
+        "output": 66921,
+        "cost": 0.2104302079999999,
+        "seconds": 344.47762575070374,
+        "calls": 262,
+        "unpriced": 0,
+        "reserved": 0,
+        "scores": [
+          7,
+          7,
+          6
+        ],
+        "accuracy": 0.8333333333333334,
+        "sd": 0.07216878364870322,
+        "outcomes": {
+          "multi_turn_base_156": "111",
+          "multi_turn_base_168": "000",
+          "multi_turn_base_177": "110",
+          "multi_turn_base_179": "111",
+          "multi_turn_base_180": "111",
+          "multi_turn_base_192": "111",
+          "multi_turn_base_193": "111",
+          "multi_turn_base_194": "111"
+        },
+        "errors": {
+          "missing response": 4
+        },
+        "used": {
+          "authenticate_travel": 3,
+          "book_flight": 24,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 6,
+          "contact_customer_support": 15,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 4,
+          "get_flight_cost": 15,
+          "get_nearest_airport_by_city": 13,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 20,
+          "send_message": 3,
+          "set_budget_limit": 6,
+          "ticket_login": 6,
+          "travel_get_login_status": 1
+        },
+        "used_on_pass": {
+          "authenticate_travel": 3,
+          "book_flight": 20,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 3,
+          "contact_customer_support": 12,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 3,
+          "get_flight_cost": 15,
+          "get_nearest_airport_by_city": 11,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 17,
+          "set_budget_limit": 6,
+          "ticket_login": 6,
+          "travel_get_login_status": 1
+        }
+      },
+      "current": {
+        "solved": 21,
+        "tasks": 24,
+        "input": 1429628,
+        "output": 75741,
+        "cost": 0.235122144,
+        "seconds": 463.683457000996,
+        "calls": 275,
+        "unpriced": 0,
+        "reserved": 0,
+        "scores": [
+          8,
+          6,
+          7
+        ],
+        "accuracy": 0.875,
+        "sd": 0.125,
+        "outcomes": {
+          "multi_turn_base_156": "111",
+          "multi_turn_base_168": "100",
+          "multi_turn_base_177": "101",
+          "multi_turn_base_179": "111",
+          "multi_turn_base_180": "111",
+          "multi_turn_base_192": "111",
+          "multi_turn_base_193": "111",
+          "multi_turn_base_194": "111"
+        },
+        "errors": {
+          "missing response": 3
+        },
+        "used": {
+          "authenticate_travel": 3,
+          "book_flight": 24,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 6,
+          "contact_customer_support": 15,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 10,
+          "get_flight_cost": 16,
+          "get_nearest_airport_by_city": 11,
+          "get_user_id": 1,
+          "list_all_airports": 4,
+          "message_login": 1,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 20,
+          "send_message": 3,
+          "set_budget_limit": 6,
+          "ticket_login": 6,
+          "travel_get_login_status": 5
+        },
+        "used_on_pass": {
+          "authenticate_travel": 3,
+          "book_flight": 21,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 4,
+          "contact_customer_support": 13,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 9,
+          "get_flight_cost": 16,
+          "get_nearest_airport_by_city": 10,
+          "list_all_airports": 4,
+          "message_login": 1,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 18,
+          "send_message": 1,
+          "set_budget_limit": 6,
+          "ticket_login": 6,
+          "travel_get_login_status": 5
+        }
+      },
+      "prompt_r1": {
+        "solved": 21,
+        "tasks": 24,
+        "input": 1399190,
+        "output": 72433,
+        "cost": 0.22277213299999987,
+        "seconds": 417.51354233396705,
+        "calls": 273,
+        "unpriced": 0,
+        "reserved": 0,
+        "scores": [
+          7,
+          7,
+          7
+        ],
+        "accuracy": 0.875,
+        "sd": 0.0,
+        "outcomes": {
+          "multi_turn_base_156": "111",
+          "multi_turn_base_168": "000",
+          "multi_turn_base_177": "111",
+          "multi_turn_base_179": "111",
+          "multi_turn_base_180": "111",
+          "multi_turn_base_192": "111",
+          "multi_turn_base_193": "111",
+          "multi_turn_base_194": "111"
+        },
+        "errors": {
+          "missing response": 3
+        },
+        "used": {
+          "authenticate_travel": 3,
+          "book_flight": 24,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 6,
+          "contact_customer_support": 15,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 2,
+          "get_flight_cost": 15,
+          "get_nearest_airport_by_city": 12,
+          "get_ticket": 8,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 21,
+          "send_message": 3,
+          "set_budget_limit": 6,
+          "ticket_login": 6,
+          "travel_get_login_status": 6
+        },
+        "used_on_pass": {
+          "authenticate_travel": 3,
+          "book_flight": 21,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 3,
+          "contact_customer_support": 12,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 2,
+          "get_flight_cost": 15,
+          "get_nearest_airport_by_city": 12,
+          "get_ticket": 8,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 18,
+          "set_budget_limit": 6,
+          "ticket_login": 6,
+          "travel_get_login_status": 6
+        }
+      },
+      "diagnostics_r1": {
+        "solved": 20,
+        "tasks": 24,
+        "input": 1350812,
+        "output": 67899,
+        "cost": 0.21249224800000008,
+        "seconds": 380.2183013340691,
+        "calls": 265,
+        "unpriced": 0,
+        "reserved": 0,
+        "scores": [
+          7,
+          6,
+          7
+        ],
+        "accuracy": 0.8333333333333334,
+        "sd": 0.07216878364870322,
+        "outcomes": {
+          "multi_turn_base_156": "111",
+          "multi_turn_base_168": "000",
+          "multi_turn_base_177": "101",
+          "multi_turn_base_179": "111",
+          "multi_turn_base_180": "111",
+          "multi_turn_base_192": "111",
+          "multi_turn_base_193": "111",
+          "multi_turn_base_194": "111"
+        },
+        "errors": {
+          "missing response": 3,
+          "empty turn": 1
+        },
+        "used": {
+          "authenticate_travel": 3,
+          "book_flight": 24,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 6,
+          "contact_customer_support": 15,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 6,
+          "get_budget_fiscal_year": 1,
+          "get_flight_cost": 15,
+          "get_nearest_airport_by_city": 13,
+          "get_ticket": 1,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 20,
+          "send_message": 3,
+          "set_budget_limit": 6,
+          "ticket_login": 6
+        },
+        "used_on_pass": {
+          "authenticate_travel": 3,
+          "book_flight": 20,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 3,
+          "contact_customer_support": 12,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 5,
+          "get_budget_fiscal_year": 1,
+          "get_flight_cost": 15,
+          "get_nearest_airport_by_city": 11,
+          "get_ticket": 1,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 17,
+          "set_budget_limit": 6,
+          "ticket_login": 6
+        }
+      },
+      "diagnostics_r2": {
+        "solved": 21,
+        "tasks": 24,
+        "input": 1300271,
+        "output": 61933,
+        "cost": 0.20162252400000008,
+        "seconds": 322.99943478789646,
+        "calls": 260,
+        "unpriced": 0,
+        "reserved": 0,
+        "scores": [
+          7,
+          7,
+          7
+        ],
+        "accuracy": 0.875,
+        "sd": 0.0,
+        "outcomes": {
+          "multi_turn_base_156": "111",
+          "multi_turn_base_168": "000",
+          "multi_turn_base_177": "111",
+          "multi_turn_base_179": "111",
+          "multi_turn_base_180": "111",
+          "multi_turn_base_192": "111",
+          "multi_turn_base_193": "111",
+          "multi_turn_base_194": "111"
+        },
+        "errors": {
+          "missing response": 3
+        },
+        "used": {
+          "authenticate_travel": 3,
+          "book_flight": 24,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 6,
+          "contact_customer_support": 15,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 2,
+          "get_flight_cost": 14,
+          "get_nearest_airport_by_city": 13,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 21,
+          "send_message": 3,
+          "set_budget_limit": 6,
+          "ticket_login": 6
+        },
+        "used_on_pass": {
+          "authenticate_travel": 3,
+          "book_flight": 21,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 3,
+          "contact_customer_support": 12,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 2,
+          "get_flight_cost": 14,
+          "get_nearest_airport_by_city": 12,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 18,
+          "set_budget_limit": 6,
+          "ticket_login": 6
+        }
+      },
+      "paired_r3": {
+        "solved": 21,
+        "tasks": 24,
+        "input": 1334365,
+        "output": 64770,
+        "cost": 0.2079712320000001,
+        "seconds": 326.29038583510555,
+        "calls": 263,
+        "unpriced": 0,
+        "reserved": 0,
+        "scores": [
+          7,
+          7,
+          7
+        ],
+        "accuracy": 0.875,
+        "sd": 0.0,
+        "outcomes": {
+          "multi_turn_base_156": "111",
+          "multi_turn_base_168": "000",
+          "multi_turn_base_177": "111",
+          "multi_turn_base_179": "111",
+          "multi_turn_base_180": "111",
+          "multi_turn_base_192": "111",
+          "multi_turn_base_193": "111",
+          "multi_turn_base_194": "111"
+        },
+        "errors": {
+          "missing response": 3
+        },
+        "used": {
+          "authenticate_travel": 3,
+          "book_flight": 24,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 6,
+          "contact_customer_support": 15,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 1,
+          "get_flight_cost": 15,
+          "get_nearest_airport_by_city": 14,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 21,
+          "send_message": 3,
+          "set_budget_limit": 6,
+          "ticket_login": 6
+        },
+        "used_on_pass": {
+          "authenticate_travel": 3,
+          "book_flight": 21,
+          "cancel_booking": 9,
+          "compute_exchange_rate": 3,
+          "contact_customer_support": 12,
+          "create_ticket": 9,
+          "edit_ticket": 3,
+          "get_all_credit_cards": 3,
+          "get_booking_history": 1,
+          "get_flight_cost": 15,
+          "get_nearest_airport_by_city": 12,
+          "list_all_airports": 3,
+          "purchase_insurance": 6,
+          "retrieve_invoice": 18,
+          "set_budget_limit": 6,
+          "ticket_login": 6
+        }
+      }
+    },
+    "aliases": {
+      "prompt": "human",
+      "diagnostics": "human",
+      "paired": "human"
+    },
+    "total": {
+      "calls": 2112,
+      "unpriced": 0,
+      "reserved": 0,
+      "cost": 1.6972206320000012,
+      "input": 10670084,
+      "output": 546564
+    },
+    "times": [
+      {
+        "wall": 207.27020191703923,
+        "cpu": 7.648631
+      },
+      {
+        "wall": 193.5238046250306,
+        "cpu": 8.741667000000001
+      },
+      {
+        "wall": 180.61178437492345,
+        "cpu": 7.842775000000003
+      }
+    ]
+  }
+}

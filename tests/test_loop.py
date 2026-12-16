@@ -10,11 +10,12 @@ from pydantic import BaseModel
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 from rsi.artifacts import Change, Harness, Program
+from rsi.diagnostics import changed_fields, recorded
 from rsi.executor import attempt
 from rsi.ledger import Ledger
 from rsi.loop import Study, compare
 from rsi.glm_tools import Proposal, development_tools, preview
-from rsi.reviewer import INSTRUCTIONS
+from rsi.reviewer import INSTRUCTIONS, regressions
 
 
 class Answer(BaseModel):
@@ -111,6 +112,10 @@ class LoopTest(unittest.IsolatedAsyncioTestCase):
         frozen = await s.learn(plan, FunctionModel(glm))
         self.assertEqual([d["incumbent"] for d in decisions], [0, 1, 1])
         self.assertEqual(decisions[2]["lessons"][1]["losses"], ["a"])
+        self.assertNotIn("last_regressions", decisions[1])
+        lost = decisions[2]["last_regressions"]["a"]
+        self.assertEqual((lost["round"], lost["turn"]), (2, 0))
+        self.assertNotEqual(lost["passing"]["calls"], lost["failing"]["calls"])
         self.assertEqual(frozen["round"], 3)
         self.assertEqual(frozen["stop"], "solved development")
         self.assertEqual(len(seen), 8)
@@ -219,6 +224,33 @@ class LoopTest(unittest.IsolatedAsyncioTestCase):
 
 
 class EditTest(unittest.TestCase):
+    def test_regression_compares_the_same_turn_and_keeps_previous_observation(self):
+        def row(value, error):
+            first = dict(error="", trace=[dict(type="tool-return", value="known")])
+            call = dict(type="tool-call", tool="act", value=value)
+            second = dict(error=error, trace=[call], question="go", answer="")
+            return dict(correct=not error, calls=2, turns=[first, second])
+
+        good = row("known", "")
+        good["turns"].append(dict(error="", trace=[]))
+        bad = row("guessed", "state mismatch")
+        pair = regressions(
+            {0: {"a": good}, 1: {"a": bad}}, dict(parent=0, round=1, losses=["a"])
+        )["a"]
+        self.assertEqual(pair["turn"], 1)
+        self.assertEqual(pair["passing"]["calls"], [["act", "known"]])
+        self.assertEqual(pair["failing"]["previous_result"], "known")
+        self.assertEqual(pair["failing"]["calls"], [["act", "guessed"]])
+
+    def test_diagnostics_only_report_public_paths(self):
+        before = {"account123": [{"title": "submitted"}]}
+        after = {"account123": [{"title": "expected", "hidden": "private"}]}
+        fields = list(changed_fields(before, after, "records", {"title"}))
+        self.assertEqual(fields, ["records.*[0].keys", "records.*[0].title"])
+        self.assertEqual(list(changed_fields([], [42], "rows", set())), ["rows.length"])
+        with self.assertRaises(ValueError):
+            recorded({"trace": [{"type": "retry-prompt"}]})
+
     def test_reviewer_can_only_read_supplied_development_cases(self):
         inspect, attempt_tool = development_tools(
             {"dev": Fixture("public")}, {0: {}}, 0, []

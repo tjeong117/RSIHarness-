@@ -1,6 +1,6 @@
 # A harness that learns between batches
 
-[System guide and source reader](docs/system.html) · [Original results](docs/benchmarks.md) · [Regular baselines](docs/controls.md) · [Round history](walkthrough.html)
+[System guide and source reader](docs/system.html) · [Original results](docs/benchmarks.md) · [Regular baselines](docs/controls.md) · [Travel follow-up](docs/travel.md) · [Round history](walkthrough.html)
 
 Qwen executes tasks. GLM proposes changes to Qwen’s harness during development. The runner decides which changes to keep. Both agents use Pydantic AI. Neither model’s weights change.
 
@@ -13,7 +13,7 @@ In the follow-up, even when prompted to write JavaScript, Qwen solved 26/60 Jugs
 ## Follow one iteration
 
 1. **Run Qwen.** [Study.learn](rsi/loop.py#L85) starts with the benchmark’s prompt and tools. [Study.batch](rsi/loop.py#L53) runs each task in a fresh environment with one harness version.
-2. **Review the batch.** [reviewer.py](rsi/reviewer.py) gives GLM a compact record for every task, prior edits and results. It highlights the first failing turn. GLM can request details on individual development cases.
+2. **Review the batch.** [reviewer.py](rsi/reviewer.py) gives GLM a compact record for every task, prior edits and results. It highlights the first failing turn. After a regression the reviewer compares that same turn in the passing and failing runs for up to three lost cases.
 3. **Try one candidate.** GLM returns a structured proposal. The runner validates the edit and reruns the same development questions. It compares against the saved outcomes of the current winner. It retains each proposal and its gains and losses, including rejections.
 4. **Promote or revert.** [compare](rsi/loop.py#L23) requires at least one new success and zero lost successes. The next review starts with the last accepted version. When development ends, the runner freezes it.
 
@@ -26,7 +26,8 @@ In the follow-up, even when prompted to write JavaScript, Qwen solved 26/60 Jugs
 | Command and freeze checks | [rsi/__main__.py](rsi/__main__.py) | `run`, `fingerprint`, `open_frozen` |
 | Batch scheduling, acceptance and rollback | [rsi/loop.py](rsi/loop.py) | `Study.learn`, `compare`, `Study.evaluate` |
 | GLM instructions | [rsi/glm.md](rsi/glm.md) | Exact current prompt, loaded at startup |
-| Information sent to GLM | [rsi/reviewer.py](rsi/reviewer.py#L28) | `card`, `packet`, agent registration and limits |
+| Information sent to GLM | [rsi/reviewer.py](rsi/reviewer.py#L17) | `card`, `regressions`, `review`, agent registration and limits |
+| Travel development replay | [rsi/diagnostics.py](rsi/diagnostics.py) | `replay`, `changed_fields`, `simulator_tool` |
 | GLM tools and proposed operations | [rsi/glm_tools.py](rsi/glm_tools.py) | `development_tools`, `preview`, `Proposal.apply` |
 | Editable Qwen configuration | [rsi/artifacts.py](rsi/artifacts.py) | `Harness.instructions`, `Change.apply`, `Program.bind` |
 | Qwen execution and generated tools | [rsi/executor.py](rsi/executor.py) and [rsi/worker.py](rsi/worker.py) | `make_agent`, `attempt`, isolated QuickJS execution |
@@ -36,15 +37,16 @@ In the follow-up, even when prompted to write JavaScript, Qwen solved 26/60 Jugs
 
 ## What GLM can call
 
-GLM gets two investigation tools and one structured output. The first two requests can use the investigation tools. After that the runner reserves the remaining requests for a proposal and corrections.
+GLM gets two general investigation tools, one additional tool for travel simulations and one structured output. The first two requests can use investigation tools. The runner reserves the remaining requests for a proposal and corrections.
 
 | Interface | What it does |
 |---|---|
 | [`inspect_trace(task_id, round_number=-1, turn=0)`](rsi/glm_tools.py#L68) | Returns a recorded development turn, including the submitted answer, error and tool trace. The default selects the current winner. Round 0 selects the baseline. |
 | [`try_tool(task_id, code, data="")`](rsi/glm_tools.py#L85) | Runs a JavaScript helper on public development input. A typed, single-turn answer can receive a verifier verdict. A preview never changes a score. |
+| [`replay_turn(task_id, turn, calls)`](rsi/diagnostics.py#L85) | On BFCL only, replay completed turns in a private simulator copy and replace one turn with up to six native calls. Return a turn verdict, field paths and simulated tool outputs. |
 | [`propose`](rsi/glm_tools.py#L9) | Returns evidence, a hypothesis and one operation. The runner validates the resulting candidate and owns promotion. |
 
-GLM can replace the base prompt, write always-on memory, install a keyword-triggered skill, generate one callable tool or change the workflow. It can also combine two rejected edits of different kinds or stop. The full instructions live in [glm.md](rsi/glm.md). [Study history](experiments/study.json) preserves the prompts and source hashes from the original runs. The reviewer tools were moved into their own file after those runs. The frozen Qwen code and benchmark records are unchanged.
+GLM can replace the base prompt, write always-on memory, install a keyword-triggered skill, generate one callable tool or change the workflow. It can also combine two rejected edits of different kinds or stop. The full instructions live in [glm.md](rsi/glm.md). [Study history](experiments/study.json) preserves the original prompts and source hashes. The [travel study](docs/travel.md) explains the later changes to the reviewer. The original frozen Qwen code and benchmark records are unchanged.
 
 Qwen gets its native benchmark tools plus the selected artifacts. For example, GLM used `try_tool` to test code and Qwen could later call [`solve_jugs`](experiments/jugs/freeze.json). The helper runs in a separate QuickJS process with a 16 MiB limit, 250 ms of JS time, a two-second process timeout and no host callbacks. Qwen must still submit its answer.
 
